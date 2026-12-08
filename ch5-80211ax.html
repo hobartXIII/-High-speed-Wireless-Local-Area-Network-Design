@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEEE 802.11ax（Wi-Fi 6）</title>
+<meta name="description" content="第 5 章 IEEE 802.11ax HEW（Wi-Fi 6）：1024-QAM、長 OFDM 符元與循環字首、OFDMA 與 RU、DL/UL OFDMA 與 Trigger Frame、UORA、MU-MIMO、BSS Color、Spatial Reuse、TWT、20 MHz-only、6 GHz、DCM 長距離傳輸，附互動動畫。">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/highlighter.css">
+<script src="assets/js/highlighter.js"></script>
+<script src="assets/js/common.js"></script>
+</head>
+<body>
+<div class="layout">
+<main>
+  <div class="page-head">
+    <div class="eyebrow">CH 5</div>
+    <h1>📶 IEEE 802.11ax（Wi-Fi 6）</h1>
+    <div class="meta"><span>來源：(15) 802.11ax_HEW (1) | iLearning 3.pdf（PDF p.1–107）</span><span>動畫與互動 6 個・圖解 4 張</span></div>
+  </div>
+  <div class="callout note">PDF 共 107 頁，頁碼一律寫 PDF 的頁碼（p.X）。投影片右下角「NCHU CS - N」的編號比 PDF 頁碼大一些（例如 PDF p.52 是投影片 56），因為有些投影片沒有放進 PDF。講義的顏色：<b>藍字</b>是名詞、<b>紅字</b>是重點、<b>綠字</b>是注意事項，標題有 <b>(*)</b> 表示新增或修改過的投影片（p.2）。本章還沒上完，重點等老師上課後再依上課內容調整。</div>
+
+  <div class="callout key">
+    <p><b>802.11ax（HEW，Wi-Fi 6）的目標是：在密集部署的環境，讓每個使用者的平均吞吐量變成 802.11ac 的 4 倍。做法分兩邊：PHY 把一個 OFDM 符元拉長 4 倍、子載波變窄 4 倍，再加上 1024-QAM；MAC 用 OFDMA 把一個頻道切成多個 RU，讓 AP 一次服務多個站台（上行由 Trigger Frame 指揮），再用 BSS Color 與 Spatial Reuse 讓相鄰的 BSS 可以同時傳，用 TWT 省電。</b>（HEW：High-Efficiency WLAN，高效率無線區域網路；PHY：實體層；MAC：媒體存取控制層；OFDM：正交分頻多工，把頻道切成很多互相正交的子載波一起傳；OFDMA：正交分頻多重存取，把子載波分給不同使用者；RU：Resource Unit，資源單元，一組子載波；BSS：一個 AP 和連上它的站台組成的網路）</p>
+    <ul>
+      <li><b>四大核心技術</b>（p.22）：<b>1024-QAM</b>（每個符元帶的位元多 25%）、<b>OFDMA</b>（長 OFDM 符元多 5.88%、資料子載波多 4.7%）、<b>Spatial Reuse</b>（BSS Color、可調 CCA 門檻、動態發射功率控制）、<b>UL MU-MIMO</b>。（QAM：用振幅和相位表示位元的調變；CCA：清除通道評估，判斷通道忙不忙；MU-MIMO：多使用者多輸入多輸出，用不同空間串流同時服務多人；UL：上行，站台送給 AP）</li>
+      <li><b>OFDM 參數</b>（p.23、p.36–37）：FFT 256／512／1024／2048、子載波間距 78.125 kHz（11ac 是 312.5 kHz）、符元 12.8 µs（11ac 是 3.2 µs）、GI 0.8／1.6／3.2 µs。（FFT：快速傅立葉轉換，大小等於子載波數；GI：保護區間，也就是 CP 循環字首的長度）</li>
+      <li><b>RU</b>（p.39、p.43）：26／52／106／242／484／996 個子載波；20 MHz 最多切成 9 個 26-tone RU。下行的 RU 分配寫在 <b>HE-SIG-B</b>，上行寫在 <b>Trigger Frame</b> 的 User Info。（tone：子載波；HE-SIG-B：802.11ax 多使用者封包前導裡放 RU 分配的欄位；Trigger Frame：AP 用來指揮多個站台同時上傳的控制訊框）</li>
+      <li><b>UORA</b>（p.51–52）：上行 OFDMA 的隨機存取。AP 在 Trigger Frame 裡留一些 RU 給大家搶（AID 0 給已關聯站台、AID 2045 給未關聯站台），站台用 <b>OBO</b> 倒數，數到 0 就隨機挑一個 RU 送。（AID：關聯識別碼；OBO：OFDMA 退避計數器）</li>
+      <li><b>BSS Color</b>（p.70–76）：每個 BSS 一個顏色編號。收到同色的是 intra-BSS 訊框，異色的是 inter-BSS 訊框；有兩個 NAV。<b>Spatial Reuse</b>（p.78–84）：inter-BSS 訊框夠弱（低於 OBSS_PD）就可以不理它、降低發射功率照樣傳。（NAV：網路分配向量，聽到別人預約通道時記下要安靜多久；OBSS：重疊的 BSS；OBSS_PD：判斷 OBSS 訊框能不能忽略的門檻）</li>
+      <li><b>TWT</b>（p.86–87）：AP 和站台約好醒來的時間，其他時間睡覺。<b>20 MHz-only</b>、<b>6 GHz</b>、<b>DCM 長距離</b>（p.88–92）。（TWT：目標喚醒時間；DCM：雙載波調變，同一份資料放在兩個子載波上）</li>
+    </ul>
+  </div>
+
+  <h2 id="history">1. 歷史、命名與動機（p.1–10）<span class="en">（History &amp; Motivation）</span></h2>
+  <ul>
+    <li>本章標題：<b>IEEE 802.11ax（the Sixth Generation）</b>。p.3 回顧上一份講義（802.11ac）講過的內容：Beamforming（MU-MIMO）、Channelization（20/40/80/160/80+80）、RTS/CTS with Bandwidth Indication、Dynamic Channel Management、MPDU 與 PPDU 格式。<span class="sup">補充</span>名詞解釋：<b>Beamforming</b>（波束成形）：調整多根天線的相位，把能量集中打向接收端；<b>Channelization</b>：頻道怎麼切、可以綁幾個 20 MHz；<b>RTS/CTS</b>：送資料前先用短的「要求傳送／允許傳送」訊框預約通道；<b>MPDU</b>：MAC 層的資料單元；<b>PPDU</b>：實體層的封包（前導＋資料）。</li>
+    <li><b>11ax 是 11ac 的進階版</b>（p.4，IEEE 802.11 Timeline）。p.4 的時間線：802.11 在 1997 年 7 月通過、11a 與 11b 在 1999 年 9 月、11g 在 2003 年 6 月、11n 在 2009 年 10 月、11ac 在 2013 年 12 月；當時 11ax 預計 2019 年通過。11ac 與 11ad 屬於 VHT（Very High Throughput，目標 &gt; 1 Gbps）；11ad 是 60 GHz（WiGig）、後續是 11ay。</li>
+    <li>p.5（Intel 圖）：11ax 的四個訴求：<b>在密集環境每個使用者的平均吞吐量至少 4 倍</b>、峰值速率最多高 40%、網路效率高 4 倍以上、延長用戶裝置的電池壽命。</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>名稱</th><th>標準（年）</th><th>講義列的速率</th><th>PHY 名稱</th></tr>
+    <tr><td>Wi-Fi 1</td><td>802.11b（1999）</td><td>11 Mbps</td><td>ER</td></tr>
+    <tr><td>Wi-Fi 2</td><td>802.11a（1999）</td><td>54 Mbps</td><td>ER</td></tr>
+    <tr><td>Wi-Fi 3</td><td>802.11g（2003）</td><td>54 Mbps</td><td>ERP</td></tr>
+    <tr><td>Wi-Fi 4</td><td>802.11n（2009）</td><td>150 Mbps／20 MHz；4×4：600 Mbps</td><td>HT</td></tr>
+    <tr><td>Wi-Fi 5</td><td>802.11ac（2014）</td><td>433 Mbps／80 MHz、8×8：3.464 Gbps；866 Mbps／160 MHz、8×8：6.928 Gbps</td><td>VHT</td></tr>
+    <tr><td><b>Wi-Fi 6</b></td><td><b>802.11ax（2019）</b></td><td>600 Mbps／80 MHz、8×8：4.8 Gbps；1.2 Gbps／160 MHz、8×8：<b>9.6 Gbps</b></td><td><b>HE</b>（W）</td></tr>
+  </table></div>
+  <p>上表依 p.6。ER、ERP、HT、VHT、HE 是各代 PHY 的名稱：<span class="sup">補充</span>ERP = Extended Rate PHY（11g）；HT = High Throughput（11n）；VHT = Very High Throughput（11ac）；HE = High Efficiency（11ax）。講義在 11a/11b 也寫 ER。Wi-Fi 6 的目標：<b>11ac 吞吐量的 4 倍</b>，<b>在密集部署的場景</b>、<b>提升每個使用者的平均吞吐量</b>。8×8 指 8 根發射天線、8 根接收天線，最多 8 個空間串流。</p>
+  <ul>
+    <li><b>頻段</b>（p.7）：60 GHz 是 WiGig（極高畫質或 VR）；Wi-Fi 6E 用 6 GHz（160 MHz 頻道）；Wi-Fi 6 與 Wi-Fi 4 用 2.4 和 5 GHz；Wi-Fi 5 用 5 GHz；Wi-Fi HaLow 用 Sub-1 GHz（距離遠、低功耗、穿牆）。<span class="sup">補充</span>Wi-Fi HaLow 就是 802.11ah。</li>
+    <li><b>動機</b>（p.8）：802.11ac 產品面對的挑戰：
+      <ul>
+        <li>新的時間敏感應用：視訊會議、無線互動 VR、行動教學、4K。</li>
+        <li>物聯網（IoT）讓智慧家庭裝置變多。<span class="sup">補充</span>IoT：把感測器、家電等小裝置連上網路。</li>
+        <li>要容納各種不同類型的終端。</li>
+        <li><b>高密度時 MAC 協定效率低</b>。</li>
+      </ul>
+      p.8 的圖：縱軸是每個使用者的頻寬（刻度 5–10、10–40 Mbit/s），橫軸是終端數（刻度 50–100、200–400）；11n、11ac、11ax 的範圍一層比一層大，11ax 涵蓋到每人 10–40 Mbit/s、200–400 個終端，應用從 Email、語音到 4K 影片、VR/AR、互動遊戲。</li>
+    <li><b>高密度環境</b>（p.9）：Wi-Fi 6 是為<b>高密度</b>無線存取和<b>高容量</b>服務設計的：戶外大型公共場所、室內高密度的體育場／車站／機場、室內高密度辦公室、電子教室 → <b>比較適合企業級 AP（Enterprise AP），而不是 SOHO AP</b>。<span class="sup">補充</span>SOHO：Small Office / Home Office，小型辦公室或家用。</li>
+  </ul>
+
+  <h2 id="std">2. 標準化文件與時程（p.11–15）<span class="en">（Standardization）</span></h2>
+  <ul>
+    <li><b>IEEE Std 802.11ax-2021</b>（p.11）：Amendment 1：Enhancements for <b>High-Efficiency WLAN（HEW）</b>。<span class="sup">補充</span>Amendment：修正案，在主標準（802.11-2020）上增修的部分。</li>
+    <li><b>PAR</b>（p.12，2014 年 3 月）：<span class="sup">補充</span>PAR = Project Authorization Request，專案授權申請，說明新標準要做什麼。講義框出的重點：
+      <ul>
+        <li>同時修改 802.11 的 <b>PHY 與 MAC</b>。</li>
+        <li>至少一種操作模式要讓<b>每個站台的平均吞吐量提升至少 4 倍</b>（在 MAC 資料服務存取點量測），而且是<b>在密集部署的場景</b>。</li>
+        <li>同時<b>維持或改善每個站台的電源效率</b>。</li>
+        <li>操作頻段在 <b>1 GHz 到 6 GHz 之間</b>，並與同頻段的舊 802.11 裝置向後相容、共存。</li>
+      </ul></li>
+    <li><b>文件</b>（p.13）：HEW SG（Study Group）完成 PAR 和 CSD，802.11ax 專案在 <b>2014 年 5 月</b>開始。Task Group 文件包含 PAR、CSD（Criteria for Standard Development）、TGax 的選擇程序、模擬場景、評估方法、通道模型、功能需求、規格框架。<span class="sup">補充</span>TGax：負責 802.11ax 的 Task Group（工作小組）。</li>
+    <li><b>時程</b>（p.14）：802.11 標準的時間線，11ax 在 2021 年通過（與 11ay、11ba 同年）。2024 年的 802.11-2024 合併了之後的修正案。</li>
+    <li><b>Wi-Fi 8 時程</b>（p.15）：IEEE 802.11bn Draft 2.0 在 2026 年 7 月；第一批 Wi-Fi 8 產品預計 2026 下半年到 2027 下半年上市；Wi-Fi 8 認證在 2028 年 1 月；802.11bn 最終標準預計 2028 年 5 月通過。<span class="sup">補充</span>802.11bn 就是 HW2 做過的 NPCA 所在的標準。</li>
+  </ul>
+
+  <h2 id="overview">3. 802.11ac 的瓶頸與 11ax 技術總覽（p.17–24）<span class="en">（Technology Overview）</span></h2>
+  <h3>① 802.11ac 的挑戰（p.17）</h3>
+  <ul>
+    <li>有些服務對頻寬和延遲很敏感：<b>4K 影片</b>（頻寬 50 Mbit/s）、<b>語音</b>（延遲 &lt; 30 ms）、<b>VR</b>（頻寬 75 Mbit/s、延遲 &lt; 15 ms；講義旁註 16.67 ms）。<span class="sup">補充</span>16.67 ms = 1/60 秒，也就是 60 fps 畫面一格的時間。</li>
+    <li>11ac 能提供大頻寬，但<b>存取密度變高時，吞吐量會碰到瓶頸</b>，原因是：
+      <ul>
+        <li><b>EDCA（CSMA/CA）協定</b>：大家都要競爭通道，站台越多碰撞越多。<span class="sup">補充</span>EDCA：802.11e 的增強分散式通道存取，依四種存取類別用不同的等待時間競爭；CSMA/CA：先聽通道，閒置才送，並用隨機退避避免同時送。</li>
+        <li><b>重疊的 BSS（Overlapping BSSs）</b>：同頻道的鄰居 BSS 會互相干擾、互相讓。p.17 右圖：My BSS 與 Overlapping BSS 的範圍重疊，User 1 在交集。</li>
+      </ul></li>
+  </ul>
+  <h3>② 複習：CSMA/CA 與 Hidden node（p.18–19）</h3>
+  <ul>
+    <li><b>CSMA/CA</b>（p.18）：通道閒置超過 DIFS 就可以直接送；忙碌結束後先等 DIFS，再進入 Contention Window，選一個隨機的 slot 倒數，通道閒置才倒數。（DIFS：DCF 送資料前通道要先閒置的時間；SIFS、PIFS：比 DIFS 短的訊框間隔，給回應訊框和 AP 用；Contention Window：隨機退避值的範圍；slot：退避倒數的時間單位）
+      <ul>
+        <li>在最需要的地方降低碰撞機率：站台在等通道閒置時，等完再隨機退避。</li>
+        <li>高負載下仍穩定：重送時退避視窗指數成長；只有通道閒置時退避計時器才會倒數。</li>
+        <li>用不同的固定優先等級（不同的 IFS）讓回應訊框能立即送出，也能和 PCF 共存。（IFS：訊框間隔；PCF：AP 輪詢站台的無競爭存取方式）</li>
+      </ul></li>
+    <li><b>Hidden Node Problem</b>（p.19）：搶通道的發送端彼此「聽不到」，但都聽得到 AP。解法是先交換 RTS／CTS <b>預約通道</b>，Duration（要佔用多久）會散布到發送端和接收端周圍。（Hidden node：隱藏節點，彼此聽不到所以感測不到對方在傳；Duration：訊框裡告訴別人通道還要被佔用多久的欄位）</li>
+  </ul>
+  <h3>③ 11ax 的主要技術（p.20–22）</h3>
+  <ul>
+    <li><b>向後相容</b> 802.11a/b/g/n/ac；Wi-Fi 6 的技術：1024-QAM、OFDMA、MU-MIMO、BSS Coloring、TWT、Spatial Reuse、DCM（p.20）。p.20 的圖把它們分成：OFDMA、MU-MIMO（網路容量）、Power Efficiencies（裝置電池壽命）、1024-QAM（峰值吞吐量）、Long OFDM Symbol（戶外可靠度、峰值吞吐量）、BSS Coloring（網路容量、與舊 Wi-Fi 共存）。</li>
+    <li><b>好處</b>（p.21）：
+      <ul>
+        <li><b>提升同時服務的效能</b>：OFDMA、BSS Coloring、Spatial Reuse、MU-MIMO、1024-QAM 改善<b>高密度場景</b>的效能；OFDMA 特別適合<b>傳送突發資料</b>或<b>低資料率</b>的裝置，例如 IoT 裝置。</li>
+        <li><b>可靠的戶外傳輸</b>：OFDMA 把子載波切得更細，資料率比 11ac 的 OFDM 高；因為頻寬變窄，加上 DCM（Dual Carrier Modulation），<b>傳輸距離也變長</b>。</li>
+        <li><b>提升電源效率</b>：TWT 減少站台醒來的時間，大幅省電；BSS Coloring 可以過濾封包（不用解完別人的封包）來省電；Spatial Reuse 依需求調整發射功率，解決同頻道干擾並改善電源效率。</li>
+      </ul></li>
+  </ul>
+  <h3>④ 新功能一覽（p.22）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>核心技術</th><th>講義的內容</th><th>括號裡的提升</th></tr>
+    <tr><td><b>1024-QAM</b></td><td>11n：64-QAM；11ac：256-QAM</td><td>25%</td></tr>
+    <tr><td><b>OFDMA</b></td><td>11n/ac：每 20 MHz 64 個子載波，56 個給資料；11ax：每 20 MHz <b>256</b> 個子載波，<b>234</b> 個給資料（4.7%）<br>符元時間從 3.2 µs 拉長到 <b>12.8 µs</b>（因為 CP 的關係多 5.88%）<br>GI（CP）：11ac 0.4／0.8 µs；11ax 0.8／1.6／3.2 µs<br>Resource Unit<br>FFT：11ac 64／128／256／512；11ax 256／512／1024／2048</td><td>5.88% 與 4.7%</td></tr>
+    <tr><td><b>Spatial Reuse</b></td><td>BSS Color、Adaptive CCA threshold、Dynamic Transmit Power Control</td><td></td></tr>
+    <tr><td><b>UL MU-MIMO</b></td><td>上行多使用者 MIMO</td><td></td></tr>
+  </table></div>
+  <p>25% 和 5.88% 的算法見 <a href="#calc">第 17 節</a>。</p>
+
+  <h3>⑤ 802.11ac 與 802.11ax 比較（p.23–24）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>項目</th><th>802.11ac</th><th>802.11ax</th></tr>
+    <tr><td>頻段</td><td>5 GHz</td><td><b>2.4 GHz 和 5 GHz</b></td></tr>
+    <tr><td>頻道寬度</td><td>20、40、80、80+80、160 MHz</td><td>20、40、80、80+80、160 MHz</td></tr>
+    <tr><td>FFT 大小</td><td>64、128、256、512</td><td><b>256、512、1024、2048</b></td></tr>
+    <tr><td>子載波間距</td><td>312.5 kHz</td><td><b>78.125 kHz</b></td></tr>
+    <tr><td>OFDM 符元長度</td><td>3.2 µs + 0.8／0.4 µs CP</td><td><b>12.8 µs</b> + <b>0.8／1.6／3.2 µs CP</b></td></tr>
+    <tr><td>最高調變</td><td>256-QAM</td><td><b>1024-QAM</b></td></tr>
+    <tr><td>資料率</td><td>433 Mbps（80 MHz、1 SS）；6933 Mbps（160 MHz、8 SS）</td><td>600.4 Mbps（80 MHz、1 SS）；9607.8 Mbps（160 MHz、8 SS）</td></tr>
+    <tr><td>調變方式</td><td>OFDM</td><td><b>OFDMA</b></td></tr>
+    <tr><td>子載波數（20 MHz）</td><td>64</td><td><b>256</b></td></tr>
+    <tr><td>保護區間</td><td>400 ns、800 ns</td><td>800 ns、1600 ns、3200 ns</td></tr>
+    <tr><td>最大速率</td><td>6.9 Gbps（現有裝置支援 1.7 Gbps）</td><td>9.6 Gbps（現有裝置支援 4.8 Gbps）</td></tr>
+    <tr><td>最大聚合長度</td><td>1048575 bytes</td><td><b>4194303 bytes</b></td></tr>
+    <tr><td>空間多工</td><td>不支援</td><td>支援</td></tr>
+    <tr><td>OFDMA</td><td>不支援</td><td>支援</td></tr>
+    <tr><td>MU-MIMO</td><td>只有下行</td><td><b>上行與下行</b></td></tr>
+    <tr><td>TWT</td><td>不支援</td><td>支援</td></tr>
+  </table></div>
+  <p>前 7 列依 p.23，後面依 p.24（Table 1）。SS = Spatial Stream，空間串流數。<span class="sup">補充</span>聚合長度：A-MPDU 把多個 MPDU 包成一個 PPDU 一起送，這是它的長度上限。p.24 的「空間多工 11ac 不支援」照講義原文列出。</p>
+
+  <h2 id="qam">4. 1024-QAM（p.25–28）<span class="en">（1024-QAM）</span></h2>
+  <ul>
+    <li><b>每個符元帶幾個位元</b>（p.27）：QPSK 2、16-QAM 4、64-QAM 6、256-QAM 8、<b>1024-QAM 10</b>。11a/g/n 最高 64-QAM、11ac 是 256-QAM、11ax 是 1024-QAM。星座點越密，相鄰點越近，越容易被雜訊推到別的點上。（QPSK：四相位調變，每個符元 2 位元；星座圖：把每種符號畫成 I／Q 平面上的一個點）</li>
+    <li><b>新的 MCS</b>（p.26）：</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>MCS</th><th>調變</th><th>編碼率</th><th>EVM（dB）</th><th>哪一代開始有</th></tr>
+    <tr><td>0</td><td>BPSK</td><td>1/2</td><td>−5</td><td rowspan="8">802.11n</td></tr>
+    <tr><td>1</td><td>QPSK</td><td>1/2</td><td>−10</td></tr>
+    <tr><td>2</td><td>QPSK</td><td>3/4</td><td>−13</td></tr>
+    <tr><td>3</td><td>16-QAM</td><td>1/2</td><td>−16</td></tr>
+    <tr><td>4</td><td>16-QAM</td><td>3/4</td><td>−19</td></tr>
+    <tr><td>5</td><td>64-QAM</td><td>2/3</td><td>−22</td></tr>
+    <tr><td>6</td><td>64-QAM</td><td>3/4</td><td>−25</td></tr>
+    <tr><td>7</td><td>64-QAM</td><td>5/6</td><td>−27</td></tr>
+    <tr><td>8</td><td>256-QAM</td><td>3/4</td><td>−30</td><td rowspan="2">802.11ac</td></tr>
+    <tr><td>9</td><td>256-QAM</td><td>5/6</td><td>−32</td></tr>
+    <tr><td><b>10</b></td><td><b>1024-QAM</b></td><td>3/4</td><td>−35</td><td rowspan="2"><b>802.11ax</b></td></tr>
+    <tr><td><b>11</b></td><td><b>1024-QAM</b></td><td>5/6</td><td>−35</td></tr>
+  </table></div>
+  <ul>
+    <li><b>注意：1024-QAM 需要很高的 SNR 門檻（約 35 dB）</b>（p.26）。所以 1024-QAM 只有離 AP 近、訊號好的時候才用得上。（MCS：調變與編碼組合的編號；編碼率：資料位元占傳送位元的比例，5/6 表示每 6 個位元有 5 個是資料；SNR：訊號雜訊比）</li>
+    <li><b>EVM（Error Vector Magnitude）</b>（p.26）：衡量無線發射機或接收機品質的指標，算法是量化星座圖上<b>理想位置與實際位置的差距</b>。EVM 越負（dB 越小）表示誤差要越小，所以 MCS 越高要求越嚴。</li>
+    <li><b>資料率</b>（p.28）：802.11ax 的速率表（Mbps、short GI），列出 MCS 0–11 在 20／40／80 MHz、1／2／4／8 SS 的速率。例如 MCS 11：20 MHz 1 SS 是 143.4，80 MHz 8 SS 是 <b>4,803.9</b>；講義框出 MCS 10、11 兩列和 80 MHz 8 SS 那一欄。怎麼算出來見 <a href="#calc">第 17 節</a>。</li>
+  </ul>
+
+  <h2 id="symbol">5. 長 OFDM 符元與循環字首（p.30–38）<span class="en">（Long OFDM Symbol &amp; Cyclic Prefix）</span></h2>
+  <h3>① 為什麼要切細：流量特性（p.30）</h3>
+  <ul>
+    <li>IP 封包的統計：<b>小封包占的比例很高</b>，尤其<b>上行</b>，小於 100 bytes 的封包占 80% 以上 → <b>不需要每個人都佔用整個頻道</b>。這就是 OFDMA 把頻道切小分給多人的理由。</li>
+  </ul>
+  <h3>② 長 OFDM 符元的好處（p.31）</h3>
+  <ul>
+    <li><b>可以用更長的 CP 而不犧牲頻譜效率</b>：對抗長的延遲擴散，特別是<b>戶外</b>。</li>
+    <li><b>也可以用較短的 CP 提高頻譜效率</b>，同時對多路徑比以前更強健。（延遲擴散：同一個訊號經不同路徑到達，最早和最晚到的時間差；多路徑：訊號經反射走多條路到接收端；頻譜效率：每 Hz 頻寬能送多少位元）</li>
+    <li>p.31 的圖：11ax 的 20 MHz 有 256 個子載波、間距 78.125 kHz、符元 12.8 µs + 0.8／1.6／3.2 µs CP，資料子載波 234 個（左右各 117）；11ac 的 20 MHz 有 64 個子載波（不是全部可用）、間距 312.5 kHz、符元 3.2 µs + 0.4／0.8 µs CP，資料子載波 52 個（左右各 26）。</li>
+  </ul>
+  <h3>③ 循環字首（Cyclic Prefix，p.32–35）</h3>
+  <p>p.32–34 是中文講義，重點整理如下：</p>
+  <ol>
+    <li><b>空保護區間</b>：在每個 OFDM 符元之間加一段<b>空的保護區間</b>（guard interval with zero padding），幾乎可以完全避免<b>符元間干擾（ISI）</b>。訊號經過通道時有延遲擴散，前一個符元被延遲的尾巴會落在保護區間裡，不會疊到下一個符元的前端。</li>
+    <li><b>但空保護區間會讓子載波失去正交性，造成載波間干擾（ICI）</b>（p.32 紅字）。兩個子載波因為延遲擴散，在資料符元區間內不再滿足正交條件，第二個子載波會干擾第一個（p.33）。（正交：兩個子載波在一個符元時間內相乘積分為 0，彼此不干擾；ICI：Inter-Carrier Interference，子載波之間互相干擾）</li>
+    <li><b>解法：循環字首</b>（p.33）：把每個 OFDM 符元<b>尾端 1/4</b> 的訊號複製到前面當保護區間，這段就叫<b>循環字首（Cyclic Prefix）</b>。</li>
+    <li><b>好處</b>（p.34）：循環字首讓訊號和通道脈衝響應的捲積變成<b>環形旋積（Circular Convolution）</b>，可以<b>保持系統的正交性</b>。時域的環形旋積等於 FFT 後頻域的<b>乘法</b>，所以每個子載波只需要一個<b>單一係數（One-tap）的頻域等化器</b>就能消除多路徑的影響。（等化器：接收端用來補償通道失真的運算；One-tap：每個子載波只乘一個係數）</li>
+    <li><b>英文說法</b>（p.35）：為了消除 ICI，把 OFDM 符元在保護區間做<b>循環延伸</b>。這樣只要<b>延遲小於保護區間</b>，被延遲的複本在 FFT 區間內永遠是整數個週期。</li>
+  </ol>
+  <div class="figure" id="fig-sym-wrap">
+    <div class="fig-title">OFDM 符元長度、GI 與效率 <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-sym"></div><div class="readout" id="sym-out"></div></div>
+    <div class="controls"></div>
+    <div class="caption">依講義 p.37（Long OFDM Symbol 表）與 p.38 重繪。上排是時域：灰色 GI（循環字首，從符元尾端複製過來）＋藍色資料符元；下排是頻域：同樣 20 MHz 裡的子載波（只畫示意的根數）。效率 = 資料符元 ÷（資料符元＋GI），講義 p.37 列 11a/g 80%、11n/ac 80%、89%、11ax 94%、89%、80%。</div>
+  </div>
+  <h3>④ 新的子載波間距與符元長度（p.36–38）</h3>
+  <ul>
+    <li><b>OFDM 的基本參數</b>（p.36）：FFT 大小、子載波間距、OFDM 符元長度、GI（CP）長度。</li>
+    <li><b>20 年來第一次改</b>：11ax 把<b>子載波間距縮小成 1/4</b>，<b>OFDM 符元長度變 4 倍</b>；CP 的選擇也更有彈性（p.36）。</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>802.11a/g</th><th>802.11n/ac</th><th>802.11ax</th></tr>
+    <tr><td>20 MHz 的 FFT 大小</td><td>64</td><td>64</td><td><b>256</b></td></tr>
+    <tr><td>子載波間距</td><td>20 MHz ÷ 64 = 312.5 kHz</td><td>20 MHz ÷ 64 = 312.5 kHz</td><td>20 MHz ÷ 256 = <b>78.125 kHz</b></td></tr>
+    <tr><td>資料子載波數</td><td>48</td><td>52</td><td><b>234</b></td></tr>
+    <tr><td>子載波使用效率</td><td>75%</td><td>81%</td><td>91%</td></tr>
+    <tr><td>OFDM 符元</td><td>1 ÷ 312.5 kHz = 3.2 µs</td><td>1 ÷ 312.5 kHz = 3.2 µs</td><td>1 ÷ 78.125 kHz = <b>12.8 µs</b></td></tr>
+    <tr><td>保護區間</td><td>0.8 µs</td><td>0.8、0.4 µs</td><td>0.8、1.6、3.2 µs</td></tr>
+    <tr><td>符元總長</td><td>4.0 µs</td><td>4.0、3.6 µs</td><td>13.6、14.4、16.0 µs</td></tr>
+    <tr><td>時間效率</td><td>80%</td><td>80%、89%</td><td>94%、89%、80%</td></tr>
+  </table></div>
+  <p>依 p.37（Aruba）。p.37 左邊的說明：11a/g/n/ac 的 20 MHz FFT 大小是 64（用了 17 年以上）；11a 的 GI 是 0.8 µs，11n 加了短 GI 給較短的室內環境；11ax 加了 1.6 與 3.2 µs 給戶外，並用 OFDMA 讓使用者分到頻道的一小段（RU）。256 點 FFT 帶來：<b>4 倍長的符元</b>（即使 GI 更長，符元時間的利用仍更有效率）、<b>更窄且多 4 倍的子載波</b>（OFDMA 的資源可以切得更細）、資料子載波利用更有效率。</p>
+  <ul>
+    <li><b>PHY 訊框格式的擴充</b>（p.38）：HE-DATA 部分用 <b>1/4 的子載波間距</b>：同樣頻寬子載波數是 11ac 的 4 倍、符元長度 4 倍；頻譜邊緣還<b>多了資料子載波</b>，提高資料率。p.38 的圖：11a/n/ac 是 GI 0.8 µs（對抗多路徑）＋原始符元 3.2 µs；11ax 每個符元的 GI 比例更低（傳輸改善），GI 可以用 1.6／3.2 µs 應付戶外多路徑，原始符元 12.8 µs（= 3.2 µs × 4）。頻域上 11ax 多出的資料子載波標「Additional data subcarrier（11 × 2 = 22）」。</li>
+  </ul>
+
+  <h2 id="ofdma">6. OFDMA 與 Resource Unit（p.39–46）<span class="en">（OFDMA &amp; RU）</span></h2>
+  <ul>
+    <li><b>OFDMA：Orthogonal Frequency Division Multiple Access</b>（p.39）：WiMAX 和 LTE 已經採用（特別是下行）。（WiMAX：IEEE 802.16 的無線都會網路；LTE：4G 行動通訊）
+      <ul>
+        <li>目的：<b>減少上行／下行的資源浪費</b>。傳一個訊框的頻道被切成多個<b>子頻道（sub-channel）</b>，用來同時和多個站台收送。</li>
+        <li>子頻道叫 <b>Resource Unit（RU）</b>：一個 RU 是 OFDM 符元裡的一組子載波。每個 RU 的子載波數：<b>26（2 MHz）／52（4 MHz）／106（8 MHz）／242（20 MHz）／484（40 MHz）／996（80 MHz）</b>；每個站台的 RU 大小可以個別指定。</li>
+        <li>例子：20 MHz 傳輸裡有 6 個站台：RU#1、#2 各 52（4 MHz）、RU#3、#4 各 26（2 MHz）、RU#5、#6 各 52。</li>
+      </ul></li>
+    <li><b>OFDM vs. OFDMA</b>（p.40–41）：每個用戶可以用不同的 RU，而不是整個頻道，所以能做<b>頻率多工</b>，讓多個用戶<b>同時存取通道</b>。p.40 的圖：OFDM 每段時間整個頻道只給一個用戶（直條同一色）；OFDMA 同一段時間的頻道被切成好幾塊分給不同用戶。p.41：OFDM 時 PC、筆電、手機輪流用整條路；OFDMA 時更多裝置（遊戲機、智慧電視、門鈴）同時並排傳。</li>
+  </ul>
+  <h3>① OFDMA 的優缺點（p.42）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>優點</th><th>缺點</th></tr>
+    <tr><td><b>效率提高</b>：一個 TXOP 裡可以把好幾個訊框綁在不同子頻道一起送<br><b>碰撞的額外負擔降低</b>：競爭的程度變小<br><b>照顧能力較差的站台</b>：能力較低也能用；電池壽命較長<br><b>QoS</b>：「少量多次」傳送，降低延遲和抖動</td><td><b>頻寬損失</b>：訊框比 TXOP 短時要加 <b>padding</b>；每個子頻道都要保留一兩個子載波當<b>導頻（pilot tones）</b>，不能放資料<br><b>排程和控制很複雜</b></td></tr>
+  </table></div>
+  <p>（TXOP：取得通道後可以連續傳送的一段時間；QoS：服務品質；抖動：每個封包延遲不同的程度；padding：補空白讓長度對齊；pilot tone：導頻子載波，放已知訊號給接收端估計相位與通道）</p>
+  <h3>② RU 的種類與切法（p.43–46）</h3>
+  <ul>
+    <li><b>RU 種類</b>（p.43）：20 MHz 有 26／52／106／242；40 MHz 再加 484；80／160 MHz 再加 996。記法：RU-26／52／106／242／484／996。p.43 的圖：20 MHz 可切 9 × 26、4 × 52 + 1 × 26、2 × 106 + 1 × 26、1 × 242；40 MHz 可切 18 × 26、8 × 52 + 2 × 26、4 × 106 + 2 × 26、2 × 242、1 × 484；80 MHz 可切 37 × 26、16 × 52 + 5 × 26、8 × 106 + 5 × 26、4 × 242 + 1 × 26、2 × 484 + 1 × 26、1 × 996。</li>
+    <li><b>RU 的分配方式</b>（p.44）：頻道用<b>二分法</b>往下切，切不整齊留下的空洞用最小的 <b>26 子載波</b>區塊填滿。20 MHz 的例子：中間有 DC 子載波、兩邊有保護帶（Guard band）子載波；可切成 9 個 26（每個 2 MHz）、4 個 52 + 1 個 26、2 個 106 + 1 個 26、1 個 242，或混合（例如 3 × 26 + 1 × 52 + 1 × 106）。（DC 子載波：頻道正中央、不放資料的子載波；Guard band：頻道兩端不放資料的保護帶）</li>
+  </ul>
+  <div class="figure" id="fig-ru-wrap">
+    <div class="fig-title">20 MHz 頻道的 RU 切法 <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-ru"></div><div class="readout" id="ru-out"></div></div>
+    <div class="controls"></div>
+    <div class="caption">依講義 p.44（20 MHz 的切法）與 p.46（Table 2）重繪。橫軸是頻率，由左（−10 MHz）到右（+10 MHz）；中間的細線是 DC 子載波，兩端是保護帶。點選下面的按鈕切換切法，下方會列出能同時服務幾個站台，以及 p.46 表上的子載波數。</div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th>RU 種類</th><th>CBW20</th><th>CBW40</th><th>CBW80</th><th>CBW80+80 與 CBW160</th></tr>
+    <tr><td>26-tone RU</td><td>9</td><td>18</td><td>37</td><td>74</td></tr>
+    <tr><td>52-tone RU</td><td>4</td><td>8</td><td>16</td><td>32</td></tr>
+    <tr><td>106-tone RU</td><td>2</td><td>4</td><td>8</td><td>16</td></tr>
+    <tr><td>242-tone RU</td><td>1</td><td>2</td><td>4</td><td>8</td></tr>
+    <tr><td>484-tone RU</td><td>N/A</td><td>1</td><td>2</td><td>4</td></tr>
+    <tr><td>996-tone RU</td><td>N/A</td><td>N/A</td><td>1</td><td>2</td></tr>
+    <tr><td>2×996-tone RU</td><td>N/A</td><td>N/A</td><td>N/A</td><td>1</td></tr>
+  </table></div>
+  <p>依 p.45：每種頻道寬度最多能切出幾個 RU。<b>注意：tone = subcarrier</b>。CBW = Channel Bandwidth，頻道寬度。</p>
+  <ul>
+    <li><b>RU 與頻寬</b>（p.46，Table 2）：列出各種切法下最大子頻道的頻寬、資料子載波（含／不含 pilot）、低端／高端保護子載波、DC、pilot、null 子載波和總子載波。講義框出三處：
+      <ul>
+        <li><b>最大子頻道的頻寬</b>：26 是 1.88 MHz、52 是 3.91 MHz、106 是 7.97 MHz、242 是 18.3 MHz、484 是 36.6 MHz、996 是 76.6 MHz。</li>
+        <li><b>20 MHz 切 9 × 26 時</b>：低端保護 6、高端保護 5、DC 7。</li>
+        <li><b>pilot 子載波</b>：20 MHz 切 9 × 26 時要 18 個（每個 26-tone RU 2 個），切成 1 × 242 只要 8 個。這就是 p.42 說的「每個子頻道都要保留導頻」造成的頻寬損失。</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="dlul">7. DL OFDMA、前導與 UL OFDMA（p.47–50）<span class="en">（DL / UL OFDMA）</span></h2>
+  <h3>① DL OFDMA（p.47）</h3>
+  <ul>
+    <li><b>DL OFDMA 比 UL OFDMA 簡單</b>：AP 用 PHY 的資訊把 RU 分給站台。（DL：下行，AP 送給站台）</li>
+    <li>流程：
+      <ol>
+        <li>AP 先競爭到一個 <b>TXOP</b>。</li>
+        <li>AP 把要給不同用戶的多個訊框組起來，各自調變在分到的子頻道上。</li>
+        <li>某個訊框比這一批裡最長的短，就加 <b>padding</b>，讓大家等長。</li>
+      </ol></li>
+    <li>p.47 的圖：AP 用一個前導（Preambles）、一次競爭（Contention），把 3 個用戶的資料放在不同頻率上一起送；子頻道的寬度可以不同。</li>
+  </ul>
+  <h3>② 封包前導（p.48）</h3>
+  <ul>
+    <li>使用<b>混合模式前導（Mix-mode preamble）</b>，和 11ac 一樣：前面是舊格式的 L-STF、L-LTF、L-SIG，讓舊裝置也看得懂。<b>HT 訊框的 L-SIG 欄位裡有一個值，讓舊裝置延後傳送一段時間</b>。（L-STF／L-LTF：舊格式的短／長訓練欄位，讓接收端同步和估計通道；L-SIG：舊格式的訊號欄位，寫速率和長度）</li>
+    <li><b>SU 與 MU 格式的差別</b>：<b>MU 格式要多一個 HE-SIG-B 欄位</b>，因為它要帶每個使用者的 RU 分配資訊。（SU：Single User，單一使用者；MU：Multi User，多使用者）</li>
+    <li>p.48 的圖：SU 格式依時間是 Legacy preamble（20 µs）→ RL-SIG（4 µs）→ HE-SIG-A（8 µs）→ HE-STF（4 µs）→ HE-LTF × 1–8 → 資料（4–128 µs）；MU 格式在 HE-SIG-A 後多一段 HE-SIG-B（&lt; 64 µs）。講義標註：Legacy preamble 用來<b>估計訊號</b>，HE-STF／HE-LTF 用來<b>估計通道</b>。名詞：RL-SIG = Repeated legacy signal（重複一次 L-SIG）；HE-SIG-A／B = High Efficiency signal A／B；HE-STF = HE short training field；HE-LTF = HE Long Training Field。</li>
+  </ul>
+  <h3>③ 多使用者上行（p.49–50）</h3>
+  <ul>
+    <li>上行用 OFDMA（或 MU-MIMO）。<b>UL OFDMA 比 DL 難管理</b>。</li>
+    <li>為了協調上行，<b>AP 送一個 Trigger Frame（TF）給所有使用者</b>。這叫 <b>TUA（Triggered Uplink Access）</b>，分兩種：<b>Scheduled Access</b>（排程）與 <b>Random Access（UORA）</b>。</li>
+    <li>p.49 的圖：AP 送 Trigger Frame → STA1–STA4 同時送 UL MU PPDU（在頻率或空間上分開）→ AP 回 ACK。</li>
+    <li><b>Scheduled TUA</b>（p.50）：
+      <ul>
+        <li>AP 算出最好的站台分組。</li>
+        <li>TF（MAC 資訊）指出每個站台的<b>空間串流數</b>和（或）<b>OFDMA 分配</b>（頻率與 RU 大小）。</li>
+        <li>上行時要讓各站台的前導符元在整個 20 MHz 上<b>同步</b>，在<b>時間、頻率、振幅</b>上都很複雜。</li>
+        <li>TF 帶有<b>功率控制</b>資訊，讓 AP 收到每個使用者的功率盡量一樣，改善遠處站台的接收。</li>
+        <li>AP 也告訴所有使用者<b>什麼時候</b>開始、什麼時候停止傳送。</li>
+      </ul></li>
+  </ul>
+  <div class="figure" id="fig-mu-wrap">
+    <div class="fig-title">DL OFDMA 與 UL OFDMA 的時序 <span class="tag">動畫</span></div>
+    <div class="fig-body"><div id="fig-mu"></div><div class="status info" id="mu-msg"></div></div>
+    <div class="caption">依講義 p.47、p.49、p.50、p.64 的流程重繪。DL：AP 競爭到 TXOP，一個前導帶 4 個站台的資料，短的補 padding。UL：AP 先送 Trigger Frame 指定每個站台的 RU、功率和時間，站台在 SIFS 後同時送，AP 再回 ACK（或 Multi-STA BlockAck）。<span class="sup">補充</span>Trigger 與資料之間、資料與 ACK 之間隔 SIFS 是依標準的流程，時間長度只是示意。</div>
+  </div>
+
+  <h2 id="uora">8. UORA：上行 OFDMA 隨機存取（p.51–52）<span class="en">（UL-OFDMA Random Access）</span></h2>
+  <ul>
+    <li><b>什麼時候用</b>（p.51）：<b>AP 不知道站台的緩衝狀態</b>時，例如<b>還沒關聯</b>的站台，或大量站台剛從省電<b>醒來</b>。這時 AP 在 Trigger Frame 裡描述一些<b>不指定給任何站台</b>、讓大家<b>隨機存取</b>的 RU。（緩衝狀態：站台佇列裡還有多少資料要送；關聯：站台已經加入某個 AP 的 BSS）</li>
+    <li><b>像頻域上的多頻道 ALOHA</b>：
+      <ul>
+        <li>差別：ALOHA 沒有 <b>LBT（Listen-Before-Talk，先聽再說）</b>。</li>
+        <li>ALOHA 的吞吐量比 CSMA 低（見 <a href="ch4-random-access.html">CH 4</a>）。</li>
+        <li>可能的解法：<b>不要用 UORA 送資料</b>；只用 UORA 送 <b>Buffer Status Report</b> 或一些管理訊框；分組。（Buffer Status Report：站台告訴 AP 自己還有多少資料要送）</li>
+      </ul></li>
+    <li><b>UORA 參數</b>：<b>OCW（OFDMA Contention Window）</b>：二進位指數；<b>OBO（OFDMA Backoff counter）</b>。<span class="sup">補充</span>站台從 0 到 OCW 之間隨機選 OBO；傳送失敗 OCW 就變大（二元指數），和 DCF 的 CW 類似。</li>
+    <li><b>AID 表示 RU 的用途</b>（p.52）：<b>AID 0</b>：給<b>已關聯</b>站台隨機存取；<b>AID 2045</b>：給<b>未關聯</b>站台隨機存取；其他 AID：指定給那個站台專用。</li>
+    <li><b>OBO 規則</b>（從 p.52 的例子歸納）：收到 Trigger Frame 時，站台把 OBO <b>減掉自己可以用的隨機存取 RU 數</b>；減到 0 就從那些 RU 裡<b>隨機挑一個</b>送。被指定專屬 RU 的站台直接用專屬 RU，這一輪不倒數。</li>
+  </ul>
+  <div class="figure" id="fig-uora-wrap">
+    <div class="fig-title">UORA 的 OBO 倒數（講義 p.52 的例子） <span class="tag">動畫</span></div>
+    <div class="fig-body"><div id="fig-uora"></div><div class="readout" id="uora-out"></div></div>
+    <div class="controls">
+      <button class="btn primary" type="button" data-act="next">下一步 ▶</button>
+      <button class="btn" type="button" data-act="reset">↺ 重來</button>
+      <span class="time" id="uora-step"></span>
+    </div>
+    <div class="caption">依講義 p.52 重繪。黃色 RU 是 AID 0（已關聯站台搶）、紅色是 AID 2045（未關聯站台搶）、綠色是指定給特定 AID 的專屬 RU。第 1 輪：AID 0 有 3 個 RU，已關聯的 STA1、STA2 各減 3；未關聯的 STA3 只能用 2 個 AID 2045 的 RU，減 2；STA4 被指定 RU6（AID 3）。第 2 輪：講義寫 AID 0 有「2RUs」、AID 2045 有「2RUs」，所以大家都減 2。講義第 2 輪 RU6 標 AID = 0 但塗成綠色，筆記照講義旁邊寫的「2RUs」算。STA1 在第 1 輪送完後重新選的 OBO = 4 是講義給的值。</div>
+  </div>
+
+  <h2 id="rualloc">9. AP 怎麼告訴站台 RU 分配（p.53–56）<span class="en">（RU Allocation Signaling）</span></h2>
+  <ul>
+    <li>RU 分配資訊在 <b>PHY 和 MAC 兩層</b>都會傳（p.53）。</li>
+    <li><b>PHY 層（DL）</b>：寫在訊框的 <b>HE-SIG-B</b>，分兩個子欄位：
+      <ul>
+        <li><b>Common field</b>：其中一個子欄位說明頻道怎麼切成各種 RU。例如 20 MHz 頻道（講義寫 244 tones）切成 1 個 106-tone RU 和 4 個 26-tone RU。圖上 RU Allocation subfield 是 8 bits，涵蓋子載波 −122:122。</li>
+        <li><b>User-specific field</b>：由多個 user field 組成，說明哪些使用者分到哪個 RU。圖上的例子：106-tone RU 有 3 個使用者（MU-MIMO），4 個 26-tone RU 各 1 個使用者，共 7 個 user field。</li>
+      </ul></li>
+    <li><b>MAC 層（UL）</b>（p.54）：寫在 <b>Trigger Frame</b> 本體的 user information 欄位，分兩部分：<b>Common Info field</b> 與 <b>User Information List field</b>（多個 user field，說明哪些使用者分到哪個 RU）。
+      <ul>
+        <li>Trigger Frame 格式（Figure 9-64a）：Frame Control（2 octets）、Duration（2）、RA（6）、TA（6）、Common Info（8 以上）、User Info List（可變）、Padding（可變）、FCS（4）。（RA／TA：接收端／發送端位址；FCS：錯誤檢查碼；octet：8 位元）</li>
+        <li>User Info 欄位格式（Figure 9-64d）：AID12（B0–B11，12 bits）、<b>RU Allocation（B12–B19，8 bits）</b>、UL FEC Coding Type（1）、UL HE-MCS（4）、UL DCM（1）、SS Allocation／RA-RU Information（6）、UL Target Receive Power（7）、Reserved（1）、Trigger Dependent User Info（可變）。講義標「Use B13-B19」：RU 編號用 B13–B19 這 7 bits。（FEC：前向錯誤更正編碼；Target Receive Power：AP 希望收到的功率，就是 p.50 說的功率控制）</li>
+      </ul></li>
+    <li><b>40 MHz 的例子</b>（p.55）：3 個用戶，7-bit RU 資訊：Client 1 用 20 MHz（0111101）、Client 2 用 8 MHz（0110011）、Client 3 用 8 MHz（0111000）；AP 把這些 RU 分配放在 Trigger Frame 送給站台。p.55 的圖列出 40 MHz 每種 RU 的編號：26-tone 是 RU1–RU18（0000000–0010001）、52-tone 是 RU1–RU8（0100101–0101100）、106-tone 是 RU1–RU4（0110101–0111000）、242-tone 是 RU1–RU2（0111101、0111110）、484-tone 是 RU1（1000001）。<span class="sup">補充</span>講義文字寫 Client 2 是 0110011，但圖上 Client 2 圈的 106-tone RU3 標的是 0110111；依圖的編號規則（106-tone RU1–RU4 = 0110101–0111000），0110111 才對得上。</li>
+    <li><b>20 MHz、3 個站台的例子</b>（p.56）：20 MHz 的 RU 表（26-tone RU1–RU9、52-tone RU1–RU4、106-tone RU1–RU2、242-tone RU1，含子載波範圍與分配位元）。AP 送 Trigger（−121:122），SIFS 後三個站台同時上傳，再 SIFS 後 AP 回 Multi-STA Block ACK：
+      <ul>
+        <li>STA 1：52-tone RU-1，子載波 −121:−70，位元 0100101。</li>
+        <li>STA 2：52-tone RU-2，子載波 −68:−17，位元 0100110。</li>
+        <li>STA 3：106-tone RU-2，子載波 17:122，位元 0110110。</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="mru">10. MRU：多個 RU 給同一個使用者（p.57–58）<span class="en">（Multiple Resource Unit）</span></h2>
+  <ul>
+    <li>p.57 的標題是 <b>Wi-Fi 7 Multiple Resource Unit</b>：OFDM（Wi-Fi 6 以前）一個時間整個頻道給一個用戶；OFDMA（Wi-Fi 6 以後）分給多個用戶。<b>Wi-Fi 6 一個用戶只能有一個 RU；Wi-Fi 7 一個用戶可以有多個 RU</b>，多個 RU 讓頻譜用得更有效率。</li>
+    <li><b>MRU</b>（p.58）：讓一個裝置在同一次傳輸中使用<b>多個不相鄰的 RU</b>，合起來增加頻寬；單一站台可以用多個相鄰或分散在頻道各處的 RU 收送。MRU 讓聚合更好，也能配合通道狀況調整（例如<b>避開容易被干擾的部分</b>）。p.58 的圖：Wi-Fi 5 整個頻道給一個使用者；Wi-Fi 6 多人共用、每人 1 個 RU；Wi-Fi 7 多人共用、每人可以有多個 RU（MRU）。</li>
+  </ul>
+
+  <h2 id="mumimo">11. MU-MIMO（p.60–68）<span class="en">（Multi-User MIMO）</span></h2>
+  <ul>
+    <li><b>DL MU-MIMO</b>（p.60）：<b>802.11ac Wave 2 只支援下行 MU-MIMO</b>。流程：
+      <ul>
+        <li>AP 同時送資料給<b>最多 4 個站台</b>（用多天線波束成形做空間分割多重存取）。</li>
+        <li><b>確認是一個站台一個站台做</b>：反覆交換 BAR 與 BA。</li>
+        <li>保護程序也是一個站台一個站台做。</li>
+        <li>講義結論：<b>逐站台交換控制訊框是傳輸效率的瓶頸</b>；當時還沒定義上行的多工技術。</li>
+      </ul>
+      （BAR：Block Ack Request，要求對方回一批訊框的確認；BA：Block Ack，一次確認一批訊框）</li>
+    <li><b>合併 DL／UL MU-MIMO</b>（p.61）：<b>802.11ax 支援 UL MU-MIMO</b>。DL MU-MIMO 的流程改成：
+      <ul>
+        <li><b>用 UL MU-MIMO 交換 ACK／BA</b>：4 個站台同時回，AP 把空間多工的訊號分開解調。</li>
+        <li>保護程序也可以用 UL MU-MIMO 多工：AP 送 MU-RTS，站台同時回 CTS。</li>
+        <li>講義結論：<b>不只資料傳輸，控制訊框交換也變有效率</b>。資料傳輸那段和 11ac 幾乎一樣。</li>
+      </ul></li>
+    <li><b>DL MU-MIMO 與 OFDMA</b>（p.62）：<b>Sounding</b> 用在波束成形和 MIMO。11ac 的多使用者 sounding <b>很花時間</b>，因為波束成形回報矩陣可能很大；<b>11ax 的多使用者控制協定用 OFDMA 讓大家同時回報</b>，有效率得多。p.62 的流程：AP 送 NDPA → NDP → BRP trigger，第一組用戶同時回 BR；再 BRP trigger，第二組用戶回 BR。（Sounding：AP 送已知訊號讓站台量測通道；NDP：Null-data packet，沒有資料只有訓練欄位的封包；NDPA：NDP announcement；BRP：Beamforming report poll；BR：Beamforming report）</li>
+    <li><b>UL MU-MIMO</b>（p.63–64）：
+      <ul>
+        <li>比 DL 簡單，因為<b>不需要 sounding 和天線加權</b>。</li>
+        <li>最難的是：讓不同用戶的波形到達 AP 天線時<b>同步</b>。</li>
+        <li>控制方式和 UL OFDMA 一樣。p.63 的圖：4 個用戶分 3 組（AP 在接收天線把橘、綠、藍分開）；2 個用戶各 2 串流分 2 組。</li>
+        <li>流程（p.64）：<b>Trigger Frame 啟動</b> UL MU-MIMO，<b>最多 4 個站台 → 4 倍吞吐量</b>；每個站台在 Trigger Frame 之後送上行資料（講義原文寫「followed by a trigger frame」）；AP 回 <b>ACK、BlockAck 或 Multi-STA BlockAck（M-BA）</b>。講義結論：上行資料傳輸也因 UL MU-MIMO 變有效率。</li>
+      </ul></li>
+    <li><b>MU-MIMO／OFDMA 的效率提升</b>（p.65）：
+      <ul>
+        <li>MU-MIMO 例子：1 個 AP、AP 與站台距離 10 m 或 40 m、站台數 5／15／50／100、5 GHz、20 MHz、AP 4 天線、站台 1 天線、full-buffer 只有上行、封包 1,460 bytes。圖上標的倍數：5.2×、8.6×、3.2×、5.8×。</li>
+        <li>OFDMA 例子：3 個 AP、距離 30 m、每個 AP 13／26／52 個站台、5 GHz、80 MHz、AP 與站台各 1 天線、full-buffer 只有上行、封包 1000 bytes。每個 AP 52 個站台時：MCS5 的 11ac RTS OFF 31.35、11ac RTS ON 133.21、11ax RTS OFF 129.60（×4.1）；MCS9 分別是 15.81、98.98、177.57（×11.2）。</li>
+        <li>結論：<b>在密集部署環境，確認吞吐量比現有標準（11ac）提升 4 倍以上</b>。（full-buffer：每個站台永遠有資料要送）</li>
+      </ul></li>
+    <li><b>MU-MIMO 和 OFDMA 合併</b>（p.66）：<b>Wave 1</b> 支援 DL MU-MIMO、DL／UL OFDMA；<b>Wave 2</b> 支援 UL MU-MIMO（複雜）、合併 OFDMA 和 MU-MIMO（更複雜）。<span class="sup">補充</span>Wave：同一個標準分批上市的產品世代。</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>MU-MIMO</th><th>OFDMA</th></tr>
+    <tr><td>方向</td><td>DL／UL 都支援</td><td>DL／UL 都支援</td></tr>
+    <tr><td>多人怎麼分</td><td><b>用不同的空間串流</b></td><td><b>把頻道切開</b></td></tr>
+    <tr><td>效果（p.68）</td><td>提高<b>容量</b>；每個使用者速度更快；適合<b>高頻寬</b>應用；<b>大封包</b>最好</td><td>提高<b>效率</b>；降低<b>延遲</b>；適合<b>低頻寬</b>應用；<b>小封包</b>最好</td></tr>
+    <tr><td>比喻（p.68）</td><td>好幾台卡車同時出發，各載一個人的貨</td><td>一台卡車載好幾個人的貨（共乘）</td></tr>
+    <tr><td>備註（p.67）</td><td>11ac MU-MIMO 在實際部署中發現一些限制；很適合建築物之間的<b>點對多點（PtMP）橋接</b>，因為空間分集好</td><td></td></tr>
+  </table></div>
+  <p>p.67、p.68。<b>兩者是互補的</b>，依應用類型選用。11ax 標準也允許 MU-MIMO 和 OFDMA 合併使用，但<b>預期不會被廣泛實作</b>（p.67 綠字）。（空間分集：利用不同位置的天線讓訊號走不同路徑）</p>
+
+  <h2 id="color">12. BSS Color（p.70–76）<span class="en">（BSS Coloring）</span></h2>
+  <ul>
+    <li><b>使用場景</b>：密集的企業 AP（p.70）。</li>
+    <li><b>BSS color</b>：一個 BSS 的<b>數字識別碼</b>，用來辨認<b>重疊的 BSS（OBSS）</b>。其他無線電在同一頻道傳送時，11ax 站台可以用 BSS color 分辨是哪個 BSS。<span class="sup">補充</span>BSS color 放在 HE-SIG-A，PHY 前導一解出來就知道，不用解完整個 MAC 訊框。</li>
+    <li>收到一個訊框時：
+      <ul>
+        <li><b>intra-BSS 訊框</b>：BSS color 和自己關聯的 AP <b>一樣</b>。</li>
+        <li><b>inter-BSS 訊框</b>：其他情況。</li>
+      </ul></li>
+    <li><b>Color Collision（顏色衝突）</b>（p.71）：11ax AP 發現有 OBSS 用同樣的顏色時，可以<b>換自己的 BSS color</b>。p.71 的圖：AP-1 和 AP-2 都在 Channel 36、都是藍色，遠處 Channel 36 的另一個 AP 是紅色。</li>
+    <li><b>Color Collision Report</b>（p.72）：已關聯的 11ax 站台發現顏色衝突時，可以送 color collision report 給自己的 AP。</li>
+    <li>AP 偵測顏色衝突的方式（p.73）：<b>自己偵測</b>，或<b>依站台回報</b>。<b>換色的條件和新顏色怎麼選，不在 11ax 修正案的範圍內</b>；廠商可以自己做換色演算法，例如 Aerohive 的 <b>ACSP（Aerohive Channel Selection Protocol）</b>，它能自動選擇最佳的頻道和功率，減少干擾、改善 WLAN 效能。</li>
+    <li><b>通知換色</b>（p.74）：AP 用一個 Action 訊框 <b>BSS color change announcement frame</b> 通知所有關聯的站台；換色資訊也可以放在 <b>beacon、probe response、reassociation response</b> 裡。欄位：Element ID（1）、Length（1）、Element ID Extension（1）、<b>Color Switch Countdown</b>（1）、New BSS Color Information（1，其中 New BSS Color 6 bits、Reserved 2 bits）。<span class="sup">補充</span>6 bits 可以表示 64 種值；Color Switch Countdown 是倒數幾個 beacon 後換色。（beacon：AP 定期廣播的管理訊框；probe response：回應站台掃描的訊框；reassociation response：回應重新關聯的訊框）</li>
+  </ul>
+  <div class="figure">
+    <div class="fig-title">顏色衝突的處理流程（講義 p.71–74） <span class="tag static">圖解</span></div>
+    <div class="fig-body"><div class="mermaid-host">
+flowchart LR
+  A["AP 自己偵測到&lt;br&gt;OBSS 同色"] --> C{"顏色衝突"}
+  B["站台送&lt;br&gt;color collision report"] --> C
+  C --> D["AP 選新顏色&lt;br&gt;（演算法由廠商決定，如 ACSP）"]
+  D --> E["BSS color change&lt;br&gt;announcement frame"]
+  D -.可選.-> F["beacon／probe response／&lt;br&gt;reassociation response"]
+  E --> G["站台倒數後&lt;br&gt;一起換成新顏色"]
+  F --> G
+    </div></div>
+    <div class="caption">依講義 p.71–74 整理。虛線表示「也可以」（optionally）。最後一格的倒數依 p.74 的 Color Switch Countdown 欄位。</div>
+  </div>
+  <ul>
+    <li><b>快速辨認 BSS</b>（p.75）：11ac 的站台在 AP2 的訊號干擾下<b>解不出</b> AP1 的訊框（它先鎖定了 AP2 的封包）；11ax 的站台用 BSS color 快速判斷，<b>可以解出</b> AP1 的訊框。（圖上的中文：11ac 先同步到干擾訊號，導致錯過正確訊號；11ax 用 BSS color 快速識別，判斷是否是正確訊號）</li>
+    <li><b>Dual NAVs</b>（p.76）：有了 BSS color，Wi-Fi 6 有<b>兩個 NAV</b>：一個給自己所屬的網路（<b>Intra-BSS NAV</b>），一個給鄰居網路（<b>Basic NAV</b>）。好處：<b>減少需要做載波感測的次數，降低耗電</b>。
+      <ul>
+        <li>p.76 的例子：BSS #1 的 RTS Duration = 200 µs，鄰居 BSS #2 的 RTS Duration = 125 µs。STA 1 兩個都聽到，記成 <b>Intra-BSS NAV = 200 µs、Basic NAV = 125 µs</b>。</li>
+        <li><span class="sup">補充</span>為什麼要分兩個：只有一個 NAV 時，鄰居 BSS 的 CF-End（提早結束預約）可能把自己 BSS 的預約也一起清掉；分開記就不會互相蓋掉。（CF-End：宣告預約提前結束的控制訊框）</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="sr">13. Spatial Reuse（p.78–84）<span class="en">（Spatial Reuse, SR）</span></h2>
+  <ul>
+    <li><b>SR</b> 讓密集部署時頻率重用得更好（p.78）。</li>
+    <li><b>問題</b>：hidden／exposed node 讓吞吐量下降。p.78 的圖：
+      <ul>
+        <li><b>Hidden node problem</b>：兩支手機被障礙物擋住，彼此聽不到，先後送給同一個 AP 而碰撞。</li>
+        <li><b>Exposed terminal problem</b>：一支手機的訊號<b>傳得太遠</b>，讓另一個 BSS 的手機以為通道忙碌而<b>不敢送</b>（Transmission Suppressed），但其實它送了也不會干擾到對方的接收端。（Exposed terminal：暴露終端，聽得到別人在傳而不敢傳，其實傳了也沒關係）</li>
+      </ul></li>
+    <li><b>SR 技術</b>：
+      <ul>
+        <li>目標是<b>減少 exposed terminal problem 的影響</b>。</li>
+        <li>站台判斷收到的訊框是從哪個 cell（BSS）來的。</li>
+        <li>站台確認其他 cell 的干擾不會傷害自己的傳輸後，就送出訊框 → <b>同時傳輸，提升區域吞吐量</b>。</li>
+      </ul></li>
+  </ul>
+  <h3>① 兩種 SR（p.79）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>OBSS_PD-based SR</th><th>SRP-based SR</th></tr>
+    <tr><td>全名</td><td>OBSS Preamble Detection</td><td>Spatial Reuse Parameter</td></tr>
+    <tr><td>做法</td><td><b>發射功率</b>和<b>載波感測的功率門檻</b>一起動態控制 → DTPC／DCCA<br><b>門檻調高時，發射功率要相對調低</b>，避免干擾</td><td>依<b>事先定義的參數</b>做 SR 傳輸<br>能不能送，由<b>上行流程中收到的訊號功率</b>決定</td></tr>
+    <tr><td>範圍</td><td>OBSS_PD 可用值 <b>−82 dBm（預設）到 −62 dBm</b></td><td>p.79 的圖：AP 送 Trigger，另一個 BSS 的 SR 發起者聽到 Trigger 和上行傳送的溢出（Overreach），依此判斷能不能做 SR 傳輸</td></tr>
+  </table></div>
+  <p>（DTPC：Dynamic Transmit Power Control，動態發射功率控制；DCCA：Dynamic CCA，動態調整 CCA 門檻；dBm：以 1 mW 為基準的功率單位，−82 dBm 比 −62 dBm 弱 100 倍）p.79 右上的圖：橫軸是發射功率 TX_PWR、縱軸是 OBSS_PD；發射功率越低，可以用的 OBSS_PD 門檻越高（Allowable OBSS_PD），上限是 OBSS_PD<sub>max</sub>、下限是 OBSS_PD<sub>min</sub>。右下的圖：BSS 2 降低發射功率，範圍縮小。</p>
+  <h3>② SR 怎麼運作（p.80–82）</h3>
+  <ul>
+    <li><b>SR 的目標：忽略 OBSS 的傳輸，所以可以同時傳</b>（p.80）。</li>
+    <li>用 <b>BSS color</b> 資訊，對偵測到的 OBSS 訊框套用<b>可調的 CCA 門檻</b>。</li>
+    <li>用 <b>Dynamic TPC</b> 控制 SINR：和蜂巢式網路類似，<b>近的用低功率、遠的用高功率</b>。（TPC：發射功率控制；SINR：訊號對干擾加雜訊比）</li>
+    <li><b>調整的演算法</b>：環境吵就用較高的 CCA 門檻；環境安靜就用較低的 CCA 門檻。</li>
+    <li>基本上需要一個 <b>NMS（網路管理系統）</b>來協調。</li>
+    <li><b>用顏色做 SR</b>（p.81）：對 <b>inter-BSS 訊框</b>，用 color 來決定要不要競爭通道、怎麼管理干擾：<b>調整 CCA-SD（signal detect）門檻和發射功率</b>。p.81 的圖：
+      <ul>
+        <li>舊的 802.11 AP／STA：任何訊號高於 <b>CCA-ED（Energy Detection，−62 dBm）</b>都算忙；任何 BSS 的 802.11 訊號高於 <b>CCA-SD（Signal Detection，−82 dBm）</b>也算忙；低於 RX Sensitivity 就不受保護。</li>
+        <li>11ax 的 AP／STA：CCA-ED 不變；但高於 CCA-SD 的訊號會分成 <b>OBSS</b> 和 <b>MYBSS</b>，OBSS 的門檻可以調高（Adjustable threshold）。</li>
+      </ul>
+      （CCA-ED：只看能量，不管是不是 Wi-Fi；CCA-SD：解得出 Wi-Fi 前導才算；RX Sensitivity：接收靈敏度，能解出訊框的最低功率）</li>
+    <li><b>SR + BSS coloring 的效果</b>（p.82）：沒有時，BSS A 和 BSS C 所有傳輸都要互讓，一次只有一個封包；有了以後，有些傳輸可以平行，一次多個封包。</li>
+  </ul>
+  <div class="figure" id="fig-sr-wrap">
+    <div class="fig-title">收到一個訊框：要讓還是可以照送？ <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-sr"></div><div class="status info" id="sr-msg"></div></div>
+    <div class="controls">
+      <label style="flex:1;display:flex;gap:8px;align-items:center;min-width:220px">收到的功率 <input type="range" id="sr-rssi" min="-95" max="-50" step="1" value="-75" aria-label="收到的功率"> <span id="sr-rssiv" class="t-mono"></span></label>
+      <label style="flex:1;display:flex;gap:8px;align-items:center;min-width:220px">OBSS_PD <input type="range" id="sr-pd" min="-82" max="-62" step="1" value="-72" aria-label="OBSS_PD 門檻"> <span id="sr-pdv" class="t-mono"></span></label>
+    </div>
+    <div class="caption">依講義 p.79–81 重繪。−82 dBm 是 CCA-SD、−62 dBm 是 CCA-ED，OBSS_PD 可以在兩者之間調。同色（intra-BSS）照舊用 −82 dBm 判斷；異色（inter-BSS）低於 OBSS_PD 就可以忽略。右邊的發射功率長條只表示「OBSS_PD 調越高，發射功率要越低」的方向，<span class="sup">補充</span>長度不是標準規定的數值。</div>
+  </div>
+  <h3>③ 細胞間干擾與模擬結果（p.83–84）</h3>
+  <ul>
+    <li><b>ICS：Inter-cell interference</b>（p.83）：三種情況的六角形細胞圖：
+      <ul>
+        <li><b>低頻率重用</b>（20 MHz 頻道）：19 個頻道，每個細胞一個頻道，彼此不干擾。</li>
+        <li><b>提高頻率重用</b>（80 MHz 頻道）：只有 4 個頻道，<b>所有同頻道的 BSS 都互相擋住</b>（紅色箭頭）。</li>
+        <li><b>同頻道只擋同顏色</b>（Same-channel BSS only blocked on Colour Match）：同頻道但不同顏色的 BSS 不互擋，只有顏色一樣的才擋。</li>
+      </ul></li>
+    <li><b>模擬</b>（p.84）：室內 BSS；所有 AP 用同一個頻道、19 個 AP、每個 AP 30 個站台（共 570）、每個 AP 的細胞半徑 10 m、AP 六角形部署、站台在細胞內隨機分布。結果圖比較 11ac、11ax MU、11ax MU OBSS PD：DL 標 ×1.6、UL 標 ×1.3。</li>
+  </ul>
+
+  <h2 id="twt">14. TWT：目標喚醒時間（p.86–87）<span class="en">（Target Wake Time）</span></h2>
+  <ul>
+    <li><b>TWT：Target Wake Time</b>，最早定義在 <b>802.11ah（Wi-Fi HaLow）</b>（p.86）。</li>
+    <li><b>適合用電池、不常通訊的裝置</b>（綠字）。</li>
+    <li>AP 和站台<b>協商</b>，為每個站台定一個或一組存取通道的時間：
+      <ul>
+        <li>目的：<b>控制站台之間的競爭程度</b>、<b>降低耗電</b>。</li>
+      </ul></li>
+    <li>另外支援 <b>Broadcast TWT</b>：用在<b>群播</b>流量；排程公布在 <b>beacon</b> 裡。（群播：一次送給一群站台）</li>
+    <li>p.86 的圖：AP 送 Beacon，之後在 TWT1、TWT2 送 Trigger；User 1 在 TWT1 醒來（Awake），其餘時間睡；User 2 睡到 TWT2 才醒。</li>
+    <li><b>11ax 的 TWT 省電選項</b>（p.87）：週期性地每隔好幾個 beacon 間隔醒來一次；<b>醒來時等 AP 送輪詢用的 Trigger Frame</b>。p.87 的三種：
+      <ul>
+        <li><b>Individual TWT</b>：自己選要睡多久；先協商排程（Negotiate a schedule），之後每次 TWT trigger 醒來交換資料。</li>
+        <li><b>Broadcast TWT</b>：訂閱群播；Beacon 公布排程（Announces schedule），站台在 TWT trigger 時醒來。</li>
+        <li><b>Opportunistic PS</b>：不用協商，在 trigger 之後競爭；講義在這裡標 <b>UORA（TUA）</b>。（PS：Power Save，省電）</li>
+      </ul></li>
+  </ul>
+  <div class="figure" id="fig-twt-wrap">
+    <div class="fig-title">Individual TWT 與 Broadcast TWT <span class="tag">動畫</span></div>
+    <div class="fig-body"><div id="fig-twt"></div><div class="status info" id="twt-msg"></div></div>
+    <div class="caption">依講義 p.86–87 重繪。藍色是醒著、灰色是睡著。STA 1 用 Individual TWT：先和 AP 協商，之後只在約好的時間醒來等 Trigger；STA 2 用 Broadcast TWT：從 Beacon 得知排程，在公布的時間醒來。<span class="sup">補充</span>醒來的長度和間隔是示意值。</div>
+  </div>
+
+  <h2 id="iot">15. 20 MHz-only、6 GHz 與長距離傳輸（p.88–93）<span class="en">（20 MHz-only, 6 GHz, Long Range）</span></h2>
+  <h3>① 20 MHz-only Operation（p.88）</h3>
+  <ul>
+    <li>針對<b>低成本、用電池</b>的用戶裝置：要和 Zigbee、LoRa、WiSUN、NB-IoT，甚至 802.11ah 競爭。<span class="sup">補充</span>這些都是低功耗 IoT 通訊技術：Zigbee 是短距離網狀網路；LoRa 與 NB-IoT 是長距離低速率；WiSUN 用在智慧電網。</li>
+    <li>在 2.4 或 5 GHz 頻段的<b>主頻道（primary channel）</b>上運作。</li>
+    <li>仍然用 <b>OFDMA</b> 存取較窄的頻帶：p.88 的圖中，20 MHz-only 裝置只用 Primary 20 MHz，在 OFDMA 時分到主頻道裡的 RU。（主頻道：一個 BSS 寬頻道裡負責競爭和控制訊框的那個 20 MHz）</li>
+  </ul>
+  <h3>② 6 GHz 擴充（p.89–90）</h3>
+  <ul>
+    <li><b>6 GHz 頻段</b>開放給免執照無線系統，FCC 和 ETSI 正在積極進行：<b>5,935–7,125 MHz（約 1.2 GHz 寬）</b>（p.89）。（FCC：美國聯邦通訊委員會；ETSI：歐洲電信標準協會）</li>
+    <li>新增<b>有效率的頻道掃描</b>規範：
+      <ul>
+        <li>用 <b>5 GHz 頻段的 beacon 通知</b> 6 GHz 頻段的運作。</li>
+        <li><b>限制主 20 MHz 頻道的位置</b>，縮短掃描時間。</li>
+      </ul></li>
+    <li>p.89 的頻道圖（TGax Draft D4.0）：6 GHz 有 20 MHz 頻道 1、5、9…233；40 MHz 頻道 3、11、19…227；80 MHz 頻道 7、23、39…215；160 MHz 頻道 15、47、79、111、143、175、207。</li>
+    <li><b>各代頻段</b>（p.90）：Wi-Fi 1（11b）2.4 GHz；Wi-Fi 2（11a）5 GHz；Wi-Fi 3（11g）2.4 GHz；Wi-Fi 4（11n）2.4／5 GHz；Wi-Fi 5（11ac）5 GHz；Wi-Fi 6（11ax，這頁寫 2021）<b>2.4／5／6 GHz</b>。注意：LTE-U、LAA、LWA、LWIP、MulteFire、NR-U… 也想用免執照頻段。<span class="sup">補充</span>這些都是行動網路使用免執照頻段的技術，會和 Wi-Fi 搶同一段頻譜。p.6 寫 Wi-Fi 6 是 2019 年，p.90 寫 2021 年（6 GHz 版本，p.99 稱 Wi-Fi 6E）。</li>
+  </ul>
+  <h3>③ 戶外與長距離傳輸（p.92–93）</h3>
+  <ul>
+    <li>目標是<b>點對點</b>連線；新的<b>單一使用者延伸距離訊框</b>（就是附錄的 HE ER SU PPDU）。</li>
+    <li><b>DCM：Dual Carrier Modulation</b>，<b>選配</b>：
+      <ul>
+        <li>原本用在 UWB（MB-OFDM，Multi-Band OFDM），避免 MB-OFDM 裝置干擾附近的窄頻裝置，例如 802.11a/b/g。（UWB：超寬頻）</li>
+        <li><b>11ax 用 DCM 改善在窄頻干擾下的長距離覆蓋能力</b>。</li>
+        <li>DCM 把 <b>HE-SIG-B 和 HE-Data</b> 欄位的<b>同一份資訊調變在一對子載波上</b>。p.92 的圖：同一份位元經兩種調變對應，放在子載波 K 和 K + N/2：<b>重複 2 次</b>、得到<b>頻率分集</b>。</li>
+        <li><b>只能用在 MCS 0、1、3、4</b>。</li>
+      </ul>
+      （頻率分集：同一份資料放在相隔很遠的兩個頻率，其中一個被干擾還有另一個）</li>
+    <li><b>技術版圖分散</b>（p.93，Qorvo）：短距離（&lt; 10 m）有 Bluetooth；區域（&lt; 100 m）有 Wi-Fi（含 IEEE 802.11ax、11ah HaLow）、Zigbee、Thread 等；廣域（戶外，公里級）有 LTE、5G、NB-IoT、LoRa、Sigfox 等。典型應用依序是個人裝置、室內網路、戶外網路。</li>
+  </ul>
+
+  <h2 id="summary">16. 總結、Waves 與 Wi-Fi 7（p.95–102）<span class="en">（Summary）</span></h2>
+  <h3>① 11ax 的關鍵功能（p.95–96）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>功能</th><th>講義 p.95 的說明</th></tr>
+    <tr><td>Long OFDM Symbol</td><td>OFDM 符元長 4 倍；速率高 20%；可做戶外部署</td></tr>
+    <tr><td>1024QAM</td><td>速率高 25%；2×2 的 11ax 就有 Gigabit Wi-Fi</td></tr>
+    <tr><td>8x8 AP</td><td>8 串流 SU／MU 高容量；高精度波束成形</td></tr>
+    <tr><td>DL/UL OFDMA</td><td>用戶占用不同的子載波組；小封包有效率；距離更長，拉近上行的不平衡</td></tr>
+    <tr><td>DL/UL MU-MIMO</td><td>用戶占用不同空間串流；DL 與 UL 吞吐量提升 4–8 倍</td></tr>
+    <tr><td>Extended Range</td><td>提高功率的前導與重複傳送；距離改善約 3 dB</td></tr>
+    <tr><td>BSS Color</td><td>每個網路一個「顏色」；密集網路的空間重用</td></tr>
+    <tr><td>Dual-band Operation</td><td>支援 2.4 與 5 GHz；單頻 11ax 用戶</td></tr>
+  </table></div>
+  <p>p.95 結論：<b>11ax 會在密集環境達到 4 倍的吞吐量</b>。p.96 把改進分四類：<b>頻譜效率與區域吞吐量</b>（1024 QAM 資料率多 25%、DL/UL MU-MIMO 8 個用戶吞吐量 2 倍、長 OFDM 符元資料率最多多 20%）、<b>高密度</b>（OFDMA、Spatial Reuse）、<b>省電</b>（排程的睡眠與喚醒時間、20 MHz-only 用戶）、<b>戶外與更遠距離</b>（延伸距離封包結構、更長的 GI：11ac 0.8 µs、11ax 1.6／3.2 µs）。</p>
+  <h3>② 必要與選配（p.97）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>必要（Mandatory）</th><th>選配（Optional）</th></tr>
+    <tr><td><b>AP</b></td><td>DL OFDMA 傳送、UL OFDMA 接收、DL MU-MIMO 傳送（4 個以上 SS 時）、傳送波束成形（4 個以上 SS 時）、最多 2 SS 的 SU MIMO 收送、20／40／80 MHz（支援 5 GHz 時）、20 MHz（支援 2.4 GHz 時）、寬頻 OFDMA 中的 20 MHz-only 運作、Individual TWT、BSS coloring、Transmit &amp; Receive operating mode</td><td>3 個以上 SS 的 SU MIMO、Spatial re-use、MCS 8、9、10、11（256 與 1024-QAM）、160 MHz（支援 5 GHz 時）</td></tr>
+    <tr><td><b>Client</b></td><td>DL OFDMA 接收、UL OFDMA 傳送、DL MU-MIMO 接收（最多 4 SS）、接收波束成形、SU MIMO 收送、20／40／80 MHz（支援 5 GHz 時）、20 MHz（支援 2.4 GHz 時）、BSS coloring、Transmit &amp; receive operating mode</td><td>Individual TWT、Spatial re-use</td></tr>
+  </table></div>
+  <h3>③ Wave 1 與 Wave 2（p.98）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Wave 1</th><th>Wave 2</th></tr>
+    <tr><td>Downlink and uplink OFDMA</td><td></td></tr>
+    <tr><td>Downlink MU-MIMO</td><td>Uplink MU-MIMO</td></tr>
+    <tr><td>Target Wait Time（TWT）</td><td></td></tr>
+    <tr><td>BSS Coloring</td><td>Spatial re-use</td></tr>
+    <tr><td>20 MHz-only</td><td></td></tr>
+    <tr><td></td><td>Long-range 802.11ax</td></tr>
+  </table></div>
+  <p>依 p.98（Aruba）。講義這頁把 TWT 寫成 Target <b>Wait</b> Time，其他頁都是 Target <b>Wake</b> Time。</p>
+  <h3>④ 回顧（p.99–100）</h3>
+  <ul>
+    <li>p.99（Intel）：Wi-Fi 4（2007 推出、最高約 600 Mbps、最多 4×4 MIMO、40 MHz、64-QAM、2.4 與 5 GHz、基於 802.11n）→ Wi-Fi 5（2013 年 6 月、5 GHz、最多 8×8 MIMO、DL MU-MIMO、80 與 160 MHz、256-QAM、最高約 7 Gbps）→ Wi-Fi 6（2019 年 8 月、2.4／5／6 GHz、OFDMA、UL 與 DL MU-MIMO、TWT、1024-QAM、WPA3、最高 9.6 Gbps）；Wi-Fi 6E 把 Wi-Fi 6 延伸到 6 GHz，2021 年 1 月推出。（WPA3：Wi-Fi 第三代安全認證）</li>
+    <li><b>這門課學過的</b>（p.100）：
+      <ul>
+        <li><b>PHY</b>：OFDM、MIMO、更寬的頻道、高階調變、多使用者傳輸、OFDMA、BSS color（Spatial reuse）、Dynamic TPC。</li>
+        <li><b>MAC</b>：CSMA/CA、Access category、TXOP（RDG）、Aggregation、Block ACK、CTS protection、Power management、Adaptive CCA threshold。</li>
+        <li>講義最後一項是「Pls add one here !」（請自己再補一個）。<span class="sup">補充</span>Access category：802.11e 的四種存取類別（見 <a href="ch3-80211e-qos.html">CH 3</a>）；RDG：Reverse Direction Grant，把 TXOP 剩下的時間讓給對方回傳。</li>
+      </ul></li>
+    <li>p.100 下方的表：802.11n（2008）：2.4 與 5 GHz、40 MHz、64-QAM、最多 4 串流、波束成形、相容 11a/b/g；802.11ac（2012）：5 GHz、80／160 MHz、256-QAM、最多 8 串流、波束成形、MU-MIMO、相容 11a/b/g/n；802.11ax（2018）：2.4 與 5 GHz、上下行 OFDMA、RU、大量平行、1024-QAM、上行 MU MIMO、Spatial re-use（BSS color）、相容 11a/b/g/n/ac。11ax 專案的目標：加強 2.4 與 5 GHz（11ac 只有 5 GHz）、在密集部署讓每站平均吞吐量至少 4 倍、戶外與室內網路、企業辦公室與戶外熱點與密集住宅與體育場、維持或改善用戶裝置的電源效率。</li>
+  </ul>
+  <h3>⑤ 下一代：Wi-Fi 7（p.101–102）</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>Wi-Fi 4</th><th>Wi-Fi 5</th><th>Wi-Fi 6</th><th>Wi-Fi 6E</th><th>Wi-Fi 7</th></tr>
+    <tr><td>推出</td><td>2007</td><td>2013</td><td>2019</td><td>2021</td><td>2024</td></tr>
+    <tr><td>IEEE 標準</td><td>802.11n</td><td>802.11ac</td><td colspan="2">802.11ax</td><td>802.11be</td></tr>
+    <tr><td>最高速率</td><td>1.2 Gbps</td><td>3.5 Gbps</td><td colspan="2">9.6 Gbps</td><td>46 Gbps</td></tr>
+    <tr><td>頻段</td><td>2.4 與 5 GHz</td><td>5 GHz</td><td>2.4 與 5 GHz</td><td>6 GHz</td><td>1–7.25 GHz（含 2.4、5、6 GHz）</td></tr>
+    <tr><td>安全</td><td>WPA 2</td><td>WPA 2</td><td colspan="2">WPA 3</td><td>WPA3</td></tr>
+    <tr><td>頻道寬度</td><td>20、40 MHz</td><td>20、40、80、80+80、160 MHz</td><td colspan="2">20、40、80、80+80、160 MHz</td><td>最多 320 MHz</td></tr>
+    <tr><td>調變</td><td>64-QAM OFDM</td><td>256-QAM OFDM</td><td colspan="2">1024-QAM OFDMA</td><td>4096-QAM OFDMA（含延伸）</td></tr>
+    <tr><td>MIMO</td><td>4x4 MIMO</td><td>4x4 MIMO、DL MU-MIMO</td><td colspan="2">8x8 UL/DL MU-MIMO</td><td>16x16 MU-MIMO</td></tr>
+  </table></div>
+  <p>依 p.101（Wi-Fi 7，802.11be PHY，2024）。各頁的數字來源不同，所以 Wi-Fi 4 的最高速率在 p.6 是 600 Mbps、p.101 是 1.2 Gbps，照各頁原文記。</p>
+  <ul>
+    <li><b>Wi-Fi 7 的功能</b>（p.102）：320 MHz 頻寬、非連續頻譜；多頻段／多頻道運作；<b>Multi-link Operation（MLO，鏈路聚合）</b>；16 個空間串流與 MIMO 協定改進；<b>4096-QAM（4K-QAM）</b>；在 MAC／PHY 做多 AP 協調（CoMP）；改進鏈路調適與重送協定（例如 HARQ）；改進 OFDMA 的資源分配（channel punching）；整合 TSN 延伸，給低延遲即時流量（IEEE 802.11aa，URLLC）；Open Roaming（OR）；Wi-Fi Sensing（802.11bf，例如醫療）。
+      <ul>
+        <li><span class="sup">補充</span>名詞解釋：<b>MLO</b>：一個裝置同時用多個頻段的連線收送；<b>CoMP</b>：多個 AP 協同傳送；<b>HARQ</b>：混合自動重送請求，收錯的封包保留下來和重送的合併解碼；<b>channel punching</b>：寬頻道中某個 20 MHz 被干擾時把它挖掉，其他部分照用；<b>TSN</b>：時間敏感網路，保證延遲上限；<b>URLLC</b>：超可靠低延遲通訊；<b>Wi-Fi Sensing</b>：用 Wi-Fi 訊號的變化偵測人的動作或狀態。</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="calc">17. 公式拆解與範例計算<span class="en">（Calculations）</span></h2>
+  <p>本節的公式依講義 p.22、p.28、p.37 的數字推出來；<span class="sup self">自編例子</span>表示講義沒有列出計算過程，是我用講義上的數字自己代入驗證。</p>
+  <h3>① 子載波間距與符元長度</h3>
+  <div class="callout tip"><b>子載波間距 Δf = 頻寬 ÷ FFT 大小</b>　　<b>符元長度 T = 1 ÷ Δf</b></div>
+  <ol>
+    <li>11ac：20 MHz ÷ 64 = <b>312.5 kHz</b>；T = 1 ÷ 312.5 kHz = <b>3.2 µs</b>。</li>
+    <li>11ax：20 MHz ÷ 256 = <b>78.125 kHz</b>；T = 1 ÷ 78.125 kHz = <b>12.8 µs</b>。</li>
+    <li>FFT 大小變 4 倍 → 間距變 1/4 → 符元變 4 倍（p.36）。</li>
+  </ol>
+  <h3>② 時間效率與 5.88%</h3>
+  <div class="callout tip"><b>時間效率 = T ÷ (T + GI)</b></div>
+  <p><span class="sup self">自編例子</span>用 p.37 表上的符元長度代入：</p>
+  <ol>
+    <li>11ac 短 GI：3.2 ÷ (3.2 + 0.4) = 3.2 ÷ 3.6 = <b>0.889</b>（p.37 的 89%）。</li>
+    <li>11ax 0.8 µs GI：12.8 ÷ (12.8 + 0.8) = 12.8 ÷ 13.6 = <b>0.941</b>（p.37 的 94%）。</li>
+    <li>0.941 ÷ 0.889 = <b>1.0588</b> → 多 <b>5.88%</b>，就是 p.22 寫的「5.88% due to CP」。</li>
+  </ol>
+  <h3>③ 1024-QAM 的 25%</h3>
+  <p><span class="sup self">自編例子</span>256-QAM 每個符元 8 bits，1024-QAM 10 bits（p.27）：10 ÷ 8 = 1.25 → 多 <b>25%</b>（p.22）。</p>
+  <h3>④ 資料率</h3>
+  <div class="callout tip"><b>資料率 = 資料子載波數 × 每子載波位元數 × 編碼率 × 空間串流數 ÷ (T + GI)</b></div>
+  <p><span class="sup self">自編例子</span>用 p.37（20 MHz 有 234 個資料子載波）、p.46（80 MHz 1 × 996 時有 980 個資料子載波）、p.26（MCS 11 = 1024-QAM 5/6）代入，GI 取 0.8 µs（short GI），對照 p.28 的速率表：</p>
+  <ol>
+    <li>20 MHz、1 SS、MCS 11：234 × 10 × 5/6 = 1950 bits／符元；1950 ÷ 13.6 µs = <b>143.4 Mbps</b>，和 p.28 的 143.4 相同。</li>
+    <li>80 MHz、8 SS、MCS 11：980 × 10 × 5/6 = 8166.7 bits；÷ 13.6 µs = 600.5 Mbps（就是 p.23 的 80 MHz 1 SS 600.4 Mbps）；× 8 = <b>4803.9 Mbps</b>，和 p.28 框起來的 4,803.9 相同。</li>
+    <li>160 MHz 是 80 MHz 的 2 倍：600.4 × 2 × 8 ≈ <b>9607.8 Mbps</b>（p.23），也就是常說的 9.6 Gbps。</li>
+  </ol>
+  <h3>⑤ RU 的 7-bit 編號（40 MHz）</h3>
+  <p>p.55：40 MHz 的 106-tone RU1–RU4 編號是 0110101、0110110、0110111、0111000，242-tone RU1–RU2 是 0111101、0111110。所以 Client 1（20 MHz）= 242-tone RU1 = 0111101；Client 3（8 MHz）= 106-tone RU4 = 0111000。</p>
+
+  <h2 id="ppduformat">18. 附錄：HE PPDU 格式（p.105–106）<span class="en">（Backup Slides）</span></h2>
+  <ul>
+    <li>定義了<b>四種 HE PPDU 格式</b>（p.105）：
+      <ul>
+        <li><b>HE SU PPDU</b>：單一使用者，也包含 HE sounding NDP。</li>
+        <li><b>HE MU PPDU</b>：多使用者（DL OFDMA、DL MU-MIMO）。</li>
+        <li><b>HE ER SU PPDU</b>：ER = <b>Extended Range</b>，延伸距離。</li>
+        <li><b>HE TB PPDU</b>：TB = <b>Trigger Based</b>，回應 Trigger Frame 的上行 PPDU，也包含 HE TB feedback NDP。</li>
+      </ul></li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>格式</th><th>欄位順序（括號是長度）</th><th>和 SU 不同的地方（講義紅框）</th></tr>
+    <tr><td>HE SU</td><td>L-STF（8 µs）、L-LTF（8）、L-SIG（4）、RL-SIG（4）、HE-SIG-A（8）、HE-STF（4）、HE-LTF…HE-LTF、Data、PE</td><td>—</td></tr>
+    <tr><td>HE MU</td><td>同上，但 HE-SIG-A 後多了 <b>HE-SIG-B（每個符元 4 µs）</b></td><td>HE-SIG-B：放 RU 分配</td></tr>
+    <tr><td>HE ER SU</td><td>同 SU，但 <b>HE-SIG-A 是 16 µs</b></td><td>HE-SIG-A 加長（重複傳送），讓遠處也收得到</td></tr>
+    <tr><td>HE TB</td><td>同 SU，但 <b>HE-STF 是 8 µs</b></td><td>HE-STF 加長</td></tr>
+  </table></div>
+  <p>依 p.106（Figure 27-8 到 27-11）。HE-LTF 的長度依每個 HE-LTF 符元而定。<span class="sup">補充</span>PE：Packet Extension，封包尾端的延伸，給接收端多一點處理時間；HE TB 的 HE-STF 加長，是因為多個站台同時上傳，AP 要更多時間調整接收增益。</p>
+
+  <h2 id="glossary">19. 專有名詞對照</h2>
+  <details><summary>展開 46 個名詞</summary><div class="inner"><div class="tbl-wrap"><table>
+    <tr><th>中文</th><th>英文（縮寫）</th><th>解釋</th></tr>
+    <tr><td>高效率無線區域網路</td><td>High-Efficiency WLAN（HEW）</td><td>802.11ax 的名稱；PHY 叫 HE</td></tr>
+    <tr><td>專案授權申請</td><td>Project Authorization Request（PAR）</td><td>說明新標準的範圍與目標</td></tr>
+    <tr><td>重疊 BSS</td><td>Overlapping BSS（OBSS）</td><td>同頻道、範圍重疊的鄰居 BSS</td></tr>
+    <tr><td>正交振幅調變</td><td>Quadrature Amplitude Modulation（QAM）</td><td>用振幅與相位表示位元；1024-QAM 每符元 10 bits</td></tr>
+    <tr><td>調變與編碼組合</td><td>Modulation and Coding Scheme（MCS）</td><td>11ax 新增 MCS 10、11（1024-QAM）</td></tr>
+    <tr><td>誤差向量幅度</td><td>Error Vector Magnitude（EVM）</td><td>星座點理想位置與實際位置的差距</td></tr>
+    <tr><td>訊號雜訊比</td><td>Signal-to-Noise Ratio（SNR）</td><td>1024-QAM 約要 35 dB</td></tr>
+    <tr><td>空間串流</td><td>Spatial Stream（SS）</td><td>用多天線同時送的獨立資料流</td></tr>
+    <tr><td>正交分頻多工</td><td>OFDM</td><td>頻道切成互相正交的子載波一起傳</td></tr>
+    <tr><td>正交分頻多重存取</td><td>OFDMA</td><td>子載波分組（RU）給不同使用者同時用</td></tr>
+    <tr><td>子載波</td><td>Subcarrier（tone）</td><td>11ax 間距 78.125 kHz</td></tr>
+    <tr><td>快速傅立葉轉換</td><td>Fast Fourier Transform（FFT）</td><td>FFT 大小 = 子載波數；11ax 20 MHz 是 256</td></tr>
+    <tr><td>保護區間</td><td>Guard Interval（GI）</td><td>符元之間的保護時間，11ax 0.8／1.6／3.2 µs</td></tr>
+    <tr><td>循環字首</td><td>Cyclic Prefix（CP）</td><td>把符元尾端複製到前面當 GI，維持正交</td></tr>
+    <tr><td>符元間干擾</td><td>Inter-Symbol Interference（ISI）</td><td>前一個符元的延遲訊號疊到下一個</td></tr>
+    <tr><td>載波間干擾</td><td>Inter-Carrier Interference（ICI）</td><td>子載波失去正交而互相干擾</td></tr>
+    <tr><td>延遲擴散</td><td>Delay Spread</td><td>多路徑最早與最晚到達的時間差</td></tr>
+    <tr><td>環形旋積</td><td>Circular Convolution</td><td>有 CP 後通道的影響變成頻域乘法</td></tr>
+    <tr><td>單係數等化器</td><td>One-tap Equalizer</td><td>每個子載波乘一個係數就能補償通道</td></tr>
+    <tr><td>資源單元</td><td>Resource Unit（RU）</td><td>OFDMA 分給一個使用者的一組子載波：26／52／106／242／484／996</td></tr>
+    <tr><td>多資源單元</td><td>Multiple Resource Unit（MRU）</td><td>Wi-Fi 7 一個使用者可用多個 RU</td></tr>
+    <tr><td>導頻子載波</td><td>Pilot Tone</td><td>放已知訊號，不能放資料</td></tr>
+    <tr><td>傳送機會</td><td>Transmission Opportunity（TXOP）</td><td>取得通道後可連續傳送的時間</td></tr>
+    <tr><td>觸發訊框</td><td>Trigger Frame（TF）</td><td>AP 指揮多個站台同時上傳</td></tr>
+    <tr><td>觸發式上行存取</td><td>Triggered Uplink Access（TUA）</td><td>Scheduled Access 與 Random Access（UORA）</td></tr>
+    <tr><td>上行 OFDMA 隨機存取</td><td>UL-OFDMA Random Access（UORA）</td><td>Trigger Frame 留 RU 給站台隨機搶</td></tr>
+    <tr><td>OFDMA 競爭視窗</td><td>OFDMA Contention Window（OCW）</td><td>OBO 的抽取範圍，二進位指數</td></tr>
+    <tr><td>OFDMA 退避計數器</td><td>OFDMA Backoff（OBO）</td><td>每次減掉可用的隨機存取 RU 數，到 0 就送</td></tr>
+    <tr><td>關聯識別碼</td><td>Association ID（AID）</td><td>AID 0：已關聯站台隨機存取；2045：未關聯</td></tr>
+    <tr><td>緩衝狀態回報</td><td>Buffer Status Report（BSR）</td><td>站台告訴 AP 還有多少資料</td></tr>
+    <tr><td>先聽再說</td><td>Listen-Before-Talk（LBT）</td><td>送之前先感測通道；ALOHA 沒有</td></tr>
+    <tr><td>高效率訊號欄位 B</td><td>HE-SIG-B</td><td>MU PPDU 裡放 RU 分配（common + user-specific）</td></tr>
+    <tr><td>多使用者 MIMO</td><td>Multi-User MIMO（MU-MIMO）</td><td>用不同空間串流同時服務多個使用者</td></tr>
+    <tr><td>通道探測</td><td>Sounding（NDPA、NDP、BRP、BR）</td><td>量測通道給波束成形用</td></tr>
+    <tr><td>多站台區塊確認</td><td>Multi-STA BlockAck（M-BA）</td><td>一個訊框確認多個站台的資料</td></tr>
+    <tr><td>BSS 顏色</td><td>BSS Color</td><td>BSS 的數字識別碼；分 intra-BSS 與 inter-BSS</td></tr>
+    <tr><td>顏色衝突</td><td>Color Collision</td><td>OBSS 用了同一個顏色；AP 可換色</td></tr>
+    <tr><td>雙 NAV</td><td>Dual NAVs（Intra-BSS NAV、Basic NAV）</td><td>自己 BSS 與鄰居 BSS 各記一個</td></tr>
+    <tr><td>空間重用</td><td>Spatial Reuse（SR）</td><td>忽略夠弱的 OBSS 傳輸，同時傳</td></tr>
+    <tr><td>暴露終端問題</td><td>Exposed Terminal Problem</td><td>聽得到別人而不敢傳，其實傳了沒關係</td></tr>
+    <tr><td>OBSS 前導偵測門檻</td><td>OBSS_PD</td><td>−82 dBm（預設）到 −62 dBm</td></tr>
+    <tr><td>空間重用參數</td><td>Spatial Reuse Parameter（SRP）</td><td>依事先定義的參數與上行收到的功率決定</td></tr>
+    <tr><td>清除通道評估</td><td>Clear Channel Assessment（CCA-ED、CCA-SD）</td><td>ED −62 dBm 看能量；SD −82 dBm 看 Wi-Fi 前導</td></tr>
+    <tr><td>動態發射功率控制</td><td>Dynamic TPC（DTPC）</td><td>近低功率、遠高功率；門檻高則功率低</td></tr>
+    <tr><td>目標喚醒時間</td><td>Target Wake Time（TWT）</td><td>Individual、Broadcast；源自 802.11ah</td></tr>
+    <tr><td>雙載波調變</td><td>Dual Carrier Modulation（DCM）</td><td>同一份資料放兩個子載波；MCS 0、1、3、4</td></tr>
+  </table></div></div></details>
+
+  <h2 id="check">20. 考前自我檢查</h2>
+  <ul class="checklist">
+    <li><details><summary>802.11ax 的 PAR 目標是什麼？</summary><div class="inner">在密集部署場景，讓每個站台的平均吞吐量至少提升 4 倍，同時維持或改善電源效率；修改 PHY 與 MAC；頻段在 1–6 GHz；與舊 802.11 向後相容（p.12）。</div></details></li>
+    <li><details><summary>11ac 在高密度時的瓶頸來自哪兩個地方？</summary><div class="inner">EDCA（CSMA/CA）協定：站台多碰撞就多；Overlapping BSSs：同頻道鄰居互相干擾、互相讓（p.17）。</div></details></li>
+    <li><details><summary>列出 11ax 的四大核心技術與各自的提升</summary><div class="inner">1024-QAM（25%）、OFDMA（5.88% 與 4.7%）、Spatial Reuse（BSS Color、Adaptive CCA、DTPC）、UL MU-MIMO（p.22）。</div></details></li>
+    <li><details><summary>1024-QAM 每個符元幾個位元？為什麼不能一直用？</summary><div class="inner">10 bits；需要很高的 SNR（約 35 dB），EVM 要求 −35 dB，只有訊號很好時才能用（p.26–27）。</div></details></li>
+    <li><details><summary>比較 11ac 與 11ax 的 FFT 大小、子載波間距、符元長度、GI</summary><div class="inner">11ac：64／128／256／512、312.5 kHz、3.2 µs、0.4／0.8 µs；11ax：256／512／1024／2048、78.125 kHz、12.8 µs、0.8／1.6／3.2 µs（p.23）。</div></details></li>
+    <li><details><summary>長 OFDM 符元有什麼好處？</summary><div class="inner">可以用更長的 CP 對抗戶外的長延遲擴散而不犧牲頻譜效率；也可以用較短的 CP 提高頻譜效率，同時對多路徑更強健（p.31）。</div></details></li>
+    <li><details><summary>空保護區間和循環字首差在哪？CP 為什麼能維持正交？</summary><div class="inner">空保護區間能避免 ISI，但會讓子載波失去正交而產生 ICI；CP 把符元尾端 1/4 複製到前面，讓通道捲積變成環形旋積，FFT 後是頻域乘法，用 one-tap 等化器即可，延遲只要小於 GI 就維持正交（p.32–35）。</div></details></li>
+    <li><details><summary>為什麼 11ax 要做 OFDMA？OFDMA 的優缺點？</summary><div class="inner">小封包多（上行小於 100 bytes 的封包占 80% 以上），不需要整個頻道（p.30）。優點：一個 TXOP 綁多個訊框、降低競爭、照顧低能力站台、少量多次降低延遲與抖動；缺點：padding 與 pilot 造成頻寬損失、排程控制複雜（p.42）。</div></details></li>
+    <li><details><summary>RU 有哪幾種大小？20 MHz 最多幾個 RU？</summary><div class="inner">26（2 MHz）、52（4 MHz）、106（8 MHz）、242（20 MHz）、484（40 MHz）、996（80 MHz）；20 MHz 最多 9 個 26-tone RU；用二分法切，空洞用 26 填（p.39、p.44–45）。</div></details></li>
+    <li><details><summary>DL OFDMA 的流程？為什麼比 UL 簡單？</summary><div class="inner">AP 競爭 TXOP → 把多個用戶的訊框組起來放在各自的子頻道 → 短的補 padding。AP 自己決定 RU、用 PHY 的資訊即可；UL 要讓多個站台在時間、頻率、振幅上同步（p.47、p.50）。</div></details></li>
+    <li><details><summary>SU 和 MU PPDU 的前導差在哪？</summary><div class="inner">MU 多了 HE-SIG-B，放每個使用者的 RU 分配；都用 mix-mode preamble（L-STF、L-LTF、L-SIG 給舊裝置）（p.48）。</div></details></li>
+    <li><details><summary>Trigger Frame 告訴站台哪些事？</summary><div class="inner">空間串流數與（或）OFDMA 分配（頻率、RU 大小）、功率控制（UL Target Receive Power）、何時開始與停止傳送；RU 分配放在 User Info 的 RU Allocation（B12–B19）（p.50、p.54）。</div></details></li>
+    <li><details><summary>UORA 用在什麼時候？AID 0 與 2045 的意思？</summary><div class="inner">AP 不知道站台緩衝狀態時（未關聯、剛從省電醒來）；AID 0 給已關聯站台隨機存取、2045 給未關聯站台（p.51–52）。</div></details></li>
+    <li><details><summary>說明 p.52 的 OBO 倒數</summary><div class="inner">收到 Trigger 時 OBO 減掉自己可用的隨機存取 RU 數，到 0 就隨機挑一個 RU 送。第 1 輪 AID 0 有 3 個 RU：STA1 3→0（Rand(3) 選到 RU2）、STA2 5→2；STA3 未關聯，AID 2045 有 2 個：4→2；STA4 用專屬 RU6。第 2 輪各 2 個 RU：STA2、STA3、STA4 都減到 0，分別送 RU2、RU4、RU1。</div></details></li>
+    <li><details><summary>UORA 和 ALOHA 有什麼關係？怎麼改善？</summary><div class="inner">像頻域的多頻道 ALOHA，但沒有 LBT，吞吐量比 CSMA 低；改善：不用 UORA 送資料，只送 Buffer Status Report 或管理訊框，或分組（p.51）。</div></details></li>
+    <li><details><summary>RU 分配在 DL 和 UL 分別放在哪？</summary><div class="inner">DL：PHY 的 HE-SIG-B（Common field 說切法、User-specific field 說誰用哪個）；UL：MAC 的 Trigger Frame（Common Info＋User Info List）（p.53–54）。</div></details></li>
+    <li><details><summary>MRU 和 Wi-Fi 6 的 RU 有什麼不同？</summary><div class="inner">Wi-Fi 6 一個使用者只能一個 RU；Wi-Fi 7 的 MRU 讓一個使用者同時用多個（可不相鄰的）RU，增加頻寬並避開干擾區域（p.57–58）。</div></details></li>
+    <li><details><summary>11ac 的 DL MU-MIMO 為什麼沒效率？11ax 怎麼改？</summary><div class="inner">11ac 只有 DL MU-MIMO，確認（BAR／BA）和保護都逐站台做，控制訊框成為瓶頸；11ax 用 UL MU-MIMO 讓站台同時回 ACK／BA、同時回 CTS，sounding 也用 OFDMA 同時回報（p.60–62）。</div></details></li>
+    <li><details><summary>UL MU-MIMO 比 DL 簡單在哪？最難在哪？</summary><div class="inner">不需要 sounding 和天線加權；最難的是讓不同用戶的波形到達 AP 天線時同步。用 Trigger Frame 啟動，最多 4 個站台，AP 回 ACK、BlockAck 或 M-BA（p.63–64）。</div></details></li>
+    <li><details><summary>比較 MU-MIMO 與 OFDMA</summary><div class="inner">MU-MIMO 用不同空間串流，提高容量、適合高頻寬與大封包；OFDMA 切頻道，提高效率、降低延遲、適合低頻寬與小封包。兩者互補；合併使用預期不會廣泛實作（p.67–68）。</div></details></li>
+    <li><details><summary>BSS color 是什麼？intra-BSS 和 inter-BSS 怎麼分？</summary><div class="inner">BSS 的數字識別碼，用來辨認 OBSS；顏色和自己關聯的 AP 一樣是 intra-BSS，否則是 inter-BSS（p.70）。</div></details></li>
+    <li><details><summary>顏色衝突怎麼發現、怎麼處理？</summary><div class="inner">AP 自己偵測，或站台送 color collision report；換色條件與選色方法不在 11ax 範圍內（廠商自訂，如 ACSP）；AP 用 BSS color change announcement frame 通知，也可放在 beacon、probe response、reassociation response（p.71–74）。</div></details></li>
+    <li><details><summary>Dual NAV 是哪兩個？好處？</summary><div class="inner">Intra-BSS NAV（自己的網路）與 Basic NAV（鄰居網路）；減少載波感測需求、降低耗電。p.76：自己 BSS RTS 200 µs、鄰居 125 µs → Intra-BSS NAV 200 µs、Basic NAV 125 µs。</div></details></li>
+    <li><details><summary>Spatial Reuse 要解決什麼問題？兩種 SR 是什麼？</summary><div class="inner">hidden／exposed node 造成的吞吐量下降，主要減少 exposed terminal 的影響。OBSS_PD-based：發射功率與 CCA 門檻一起動態控制，門檻高則功率低，OBSS_PD 在 −82（預設）到 −62 dBm；SRP-based：依事先定義的參數與上行收到的功率決定（p.78–79）。</div></details></li>
+    <li><details><summary>CCA-ED 與 CCA-SD 的門檻？11ax 改了什麼？</summary><div class="inner">CCA-ED −62 dBm（看能量）、CCA-SD −82 dBm（看 Wi-Fi 訊號）；11ax 把高於 CCA-SD 的訊號分成 OBSS 與 MYBSS，OBSS 的門檻可以調高（p.81）。</div></details></li>
+    <li><details><summary>SR 的調整演算法與 Dynamic TPC 怎麼做？</summary><div class="inner">吵的環境用較高 CCA 門檻、安靜的環境用較低；TPC 像蜂巢網路，近的低功率、遠的高功率；需要 NMS 協調（p.80）。</div></details></li>
+    <li><details><summary>TWT 是什麼？有哪幾種？</summary><div class="inner">AP 和站台協商醒來的時間，控制競爭程度、降低耗電，源自 802.11ah；Individual TWT（自己協商）、Broadcast TWT（給群播，排程放 beacon）、Opportunistic PS（不協商，trigger 後競爭，講義標 UORA）；醒來時等 AP 的 trigger frame（p.86–87）。</div></details></li>
+    <li><details><summary>20 MHz-only 和 6 GHz 擴充各是為了什麼？</summary><div class="inner">20 MHz-only：讓低成本、用電池的裝置在主頻道上用 OFDMA，和 Zigbee、LoRa、NB-IoT 等競爭；6 GHz：5,935–7,125 MHz（約 1.2 GHz 寬），用 5 GHz beacon 通知、限制主 20 MHz 位置來加速掃描（p.88–89）。</div></details></li>
+    <li><details><summary>DCM 是什麼？能用在哪些 MCS？</summary><div class="inner">Dual Carrier Modulation（選配），把 HE-SIG-B 與 HE-Data 的同一份資訊放在一對子載波（K 與 K + N/2），重複 2 次得到頻率分集，改善窄頻干擾下的長距離覆蓋；只能用在 MCS 0、1、3、4（p.92）。</div></details></li>
+    <li><details><summary>Wave 1 與 Wave 2 各有哪些功能？</summary><div class="inner">p.98：Wave 1 有 DL／UL OFDMA、DL MU-MIMO、TWT、BSS Coloring、20 MHz-only；Wave 2 有 UL MU-MIMO、Spatial re-use、Long-range。</div></details></li>
+    <li><details><summary>四種 HE PPDU 格式？</summary><div class="inner">HE SU（含 sounding NDP）、HE MU（多 HE-SIG-B）、HE ER SU（Extended Range，HE-SIG-A 16 µs）、HE TB（Trigger Based，HE-STF 8 µs）（p.105–106）。</div></details></li>
+    <li><details><summary>算出 11ax 20 MHz、1 SS、MCS 11 的資料率</summary><div class="inner">234 × 10 × 5/6 ÷ (12.8 + 0.8) µs = 1950 ÷ 13.6 = 143.4 Mbps（p.28）。</div></details></li>
+  </ul>
+</main>
+<aside class="toc"></aside>
+</div>
+<script src="assets/js/ch5.js"></script>
+<script src="assets/js/terms-ch5.js"></script>
+<script src="assets/js/terms.js"></script>
+</body>
+</html>
