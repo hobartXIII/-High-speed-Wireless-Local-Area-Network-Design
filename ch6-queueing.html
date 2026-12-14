@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排隊模型（Queueing Model）</title>
+<meta name="description" content="第 6 章排隊模型：Kendall 記號、Erlang 分佈、Little's Law、Markov 與生死過程、M/M/1、M/M/S/∞、M/M/1/K、M/M/S/K、有效到達率、M/G/1 與 Pollaczek–Khinchin 公式，附例題與互動計算器。">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/highlighter.css">
+<script src="assets/js/highlighter.js"></script>
+<script src="assets/js/common.js"></script>
+</head>
+<body>
+<div class="layout">
+<main>
+  <div class="page-head">
+    <div class="eyebrow">CH 6</div>
+    <h1>🧮 排隊模型（Queueing Model）</h1>
+    <div class="meta"><span>來源：Queueing model | iLearning 3.pdf（PDF p.1–65）</span><span>動畫與互動 5 個</span></div>
+  </div>
+  <div class="callout note">PDF 共 65 頁，頁碼一律寫 PDF 的頁碼（p.X）。投影片右下角的編號到 p.33 都和 PDF 頁碼相同；投影片 34 沒有放進 PDF，所以從 p.34 起投影片編號比 PDF 頁碼大 1（例如 PDF p.65 是投影片 66）。講義標題是 Chapter 2 Probability, Statistics, and Traffic Theories（Agrawal 與 Zeng 的教科書）。</div>
+
+  <div class="callout key">
+    <p><b>排隊模型把「顧客到達 → 排隊 → 服務 → 離開」寫成數學，算出系統裡平均有幾個人（L）、每人平均待多久（W）。做法是：用 Kendall 記號說清楚是哪一種系統，畫出狀態轉移圖，寫平衡方程式解出每個狀態的機率 p<sub>n</sub>，再用 Little's Law（L = λW）在「人數」和「時間」之間換算。</b>（顧客：要被服務的東西，在網路裡就是封包；狀態：系統裡有幾個顧客；λ：平均到達率，每單位時間來幾個；μ：平均服務率，一個服務台每單位時間能服務幾個）</p>
+    <ul>
+      <li><b>Kendall 記號 A/B/C/D/E</b>（p.2–5）：到達間隔分佈／服務時間分佈／服務台數／系統最多容納幾個顧客／顧客來源母體大小。<b>M</b> 表示指數分佈（無記憶）。D、E 省略時代表無限大。</li>
+      <li><b>Little's Law</b>（p.8）：<b>N = λT</b>。系統穩定時，平均人數 = 到達率 × 平均停留時間。</li>
+      <li><b>生死過程</b>（p.10–13）：狀態只會 +1（到達）或 −1（離開）。解出 <b>p<sub>n</sub> = p<sub>0</sub> ∏ λ<sub>i</sub>/μ<sub>i+1</sub></b>（式 3），p<sub>0</sub> 由機率總和 = 1 決定（式 4）。後面 M/M/… 模型都只是把不同的 λ<sub>n</sub>、μ<sub>n</sub> 代進去。</li>
+      <li><b>M/M/1</b>（p.14–23）：ρ = λ/μ &lt; 1，p<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)，<b>L = λ/(μ − λ)、W = 1/(μ − λ)、L<sub>q</sub> = λ²/(μ(μ − λ))、W<sub>q</sub> = λ/(μ(μ − λ))</b>。（L<sub>q</sub>、W<sub>q</sub>：只算排隊、不含正在服務的部分）</li>
+      <li><b>M/M/S/∞</b>（p.27–33）：S 個服務台，穩定條件 ρ = λ/(Sμ) &lt; 1。<b>M/M/1/K、M/M/S/K</b>（p.34–43）：容量有限，滿了就擋掉，不需要 ρ &lt; 1；用 Little's Law 時要用<b>有效到達率 λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)</b>。</li>
+      <li><b>M/G/1</b>（p.55–65）：服務時間任意分佈，不是 Markov 過程，改用剩餘服務時間推出 <b>Pollaczek–Khinchin（PK）公式 E[W] = λE[S²] / (2(1 − ρ))</b>；服務時間越不規則（C<sub>v</sub>² 越大），排隊越長。</li>
+    </ul>
+  </div>
+
+  <h2 id="intro">1. 排隊理論與 Kendall 記號（p.1–5）<span class="en">（Queuing Theory &amp; Kendall's Notation）</span></h2>
+  <ul>
+    <li><b>什麼是排隊理論</b>（p.1）：研究<b>排隊（等候線，waiting lines）</b>的學問，可以描述真實世界的排隊，也可以描述電腦科學裡比較抽象的排隊，例如作業系統。<span class="sup">補充</span>在這門課裡，「顧客」就是等著被送出去的封包，「服務台」就是傳送端或通道，佇列（queue）就是封包的緩衝區。</li>
+    <li>排隊理論分成三大部分（p.1）：<b>Traffic flow</b>（流量）、<b>Scheduling</b>（排程）、<b>Facility design and employee allocation</b>（設施設計與人力配置）。</li>
+    <li><b>Kendall 記號</b>（p.2–3）：D. G. Kendall 在 1951 年提出的標準寫法，用 <b>A/B/C/D/E</b> 分類排隊系統：</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>位置</th><th>英文（p.2）</th><th>講義中文（p.3）</th><th>例子</th></tr>
+    <tr><td><b>A</b></td><td>Distribution of inter arrival time of customers</td><td>顧客到訪間隔之分佈</td><td>M：到達間隔是指數分佈</td></tr>
+    <tr><td><b>B</b></td><td>Distribution of service time</td><td>服務時間之分佈</td><td>M、D、G…</td></tr>
+    <tr><td><b>C</b></td><td>Number of servers</td><td>伺服器數量</td><td>1、S</td></tr>
+    <tr><td><b>D</b></td><td>Maximum number of customers in the system</td><td>系統最大顧客數</td><td>K；∞ 表示不會擋人</td></tr>
+    <tr><td><b>E</b></td><td>Calling population size</td><td>通話人口大小</td><td>顧客來源有多少；本章例題「工人看管機器」是有限的</td></tr>
+  </table></div>
+  <p><span class="sup">補充</span>D、E 沒寫時代表無限大，所以 M/M/1 就是 M/M/1/∞/∞。「系統」= 排隊的人 + 正在服務的人；「容量 K」是整個系統最多 K 人。</p>
+  <ul>
+    <li><b>A、B 可以用的分佈</b>（p.4–5）：
+      <ul>
+        <li><b>M</b>：指數分佈（Exponential，又叫 <b>Markovian</b>，馬可夫）。<span class="sup">補充</span>指數分佈有<b>無記憶性（memoryless）</b>：已經等了多久，不影響還要等多久。到達間隔是指數分佈，等於到達是 <b>Poisson 過程</b>（單位時間內到達次數是 Poisson 分佈，CH4 用過）。</li>
+        <li><b>D</b>：Degenerate（退化）或 Deterministic（固定）分佈，每次都一樣長。</li>
+        <li><b>E<sub>k</sub></b>：Erlang 分佈，k 是外型參數（shape parameter）。</li>
+        <li><b>G</b>：一般分佈（任意分佈，只在中文版 p.5 列出）。</li>
+        <li><b>H<sub>k</sub></b>：參數為 k 的超指數分佈（Hyper exponential）。<span class="sup">補充</span>超指數：以不同機率從 k 個不同速率的指數分佈中選一個，變異比指數分佈大。</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="erlang">2. Erlang 分佈與 Little's Law（p.6–8）<span class="en">（Erlang Distribution &amp; Little's Law）</span></h2>
+  <h3>① Erlang 分佈（p.6–7）</h3>
+  <ul>
+    <li>Erlang 分佈是<b>兩個參數</b>的連續機率分佈（p.6）：
+      <ul>
+        <li><b>k</b>：正整數，叫 <b>shape</b>（形狀）。</li>
+        <li><b>λ</b>：正實數，叫 <b>rate</b>（速率）。有時改用 <b>scale</b>（尺度）µ = 1/λ。</li>
+      </ul></li>
+    <li><b>k = 1 時就是指數分佈</b>；它是 <b>Gamma 分佈</b>的特例（p.6）。<span class="sup">補充</span>Gamma 分佈：形狀參數可以是任意正實數的版本。</li>
+    <li><b>Erlang 分佈 = k 個互相獨立、平均都是 1/λ 的指數隨機變數加起來的分佈</b>（p.6）。<span class="sup">補充</span>所以平均是 k/λ；k 越大越集中、越接近固定值。機率密度 f(x) = λ<sup>k</sup>x<sup>k−1</sup>e<sup>−λx</sup> ⁄ (k − 1)!，x ≥ 0。</li>
+    <li>由來（p.7）：A. K. Erlang 研究<b>同一時間會有多少通電話打到交換局的接線員</b>。這個電話流量工程的成果後來擴展到一般排隊系統的等待時間，現在也用在隨機過程和生物數學。<span class="sup">補充</span>流量單位「Erlang」也是以他命名。</li>
+  </ul>
+  <h3>② Little's Law（p.8）</h3>
+  <p>假設排隊系統處在<b>穩定的穩態（stable steady state）</b>，一開始的暫態都已經消失。<span class="sup">補充</span>穩態：長時間下來，各狀態的機率不再隨時間改變；暫態：剛開機、佇列還在累積的那段時間。三個關鍵參數：</p>
+  <ul>
+    <li><b>λ</b>：穩態下顧客的平均到達率。</li>
+    <li><b>N</b>：系統中的平均顧客數。</li>
+    <li><b>T</b>：每個顧客在系統中的平均停留時間。</li>
+  </ul>
+  <div class="callout tip"><b>N = λT</b>　（後面常寫成 L = λW；只看排隊的部分也成立：L<sub>q</sub> = λW<sub>q</sub>）</div>
+  <p><span class="sup">補充</span>直覺：每單位時間進來 λ 個人，每人待 T，那任何時刻裡面平均就有 λT 個人。例如每分鐘進來 2 個人、每人待 3 分鐘，店裡平均就有 6 個人。這條式子不管到達和服務是什麼分佈都成立，所以 M/G/1 也能用。</p>
+
+  <h2 id="markov">3. Markov 過程與生死過程（p.9–13）<span class="en">（Markov &amp; Birth-Death Process）</span></h2>
+  <h3>① Markov 過程（p.9）</h3>
+  <ul>
+    <li><b>下一個狀態只跟現在的狀態有關，和以前經過哪些狀態無關</b>。（狀態：在排隊系統裡就是「系統中有幾個顧客」）</li>
+    <li>知道現在的狀態和從這個狀態出發的轉移機率，就能預測下一個狀態。講義附上提出者：俄國數學家 Andrey Markov。</li>
+  </ul>
+  <h3>② 生死過程（p.10）</h3>
+  <ul>
+    <li><b>是一種特殊的 Markov 過程</b>，常用來描述族群數量（或佇列中的工作數）。</li>
+    <li>狀態是 n 時，<b>出生</b>（birth，多一個工作到達）讓狀態變成 <b>n + 1</b>；<b>死亡</b>（death，一個工作離開佇列去被服務完）讓狀態變成 <b>n − 1</b>。</li>
+    <li><b>狀態只能轉移到相鄰的兩個狀態</b>（講義紅字）。<span class="sup">補充</span>因為到達和離開是一個一個發生的，不會一次來兩個。</li>
+  </ul>
+  <h3>③ 狀態轉移圖與平衡方程式（p.11）</h3>
+  <p>狀態 n 往右（n → n+1）的速率是 <b>λ<sub>n</sub></b>，往左（n → n−1）的速率是 <b>μ<sub>n</sub></b>；P(n) 是系統處在狀態 n 的機率。穩態時，每個狀態「流出去的機率流量 = 流進來的機率流量」，叫<b>平衡方程式（Equilibrium State Equations）</b>：</p>
+  <ul>
+    <li>狀態 0：<b>μ<sub>1</sub>p<sub>1</sub> = λ<sub>0</sub>p<sub>0</sub></b></li>
+    <li>狀態 1：<b>λ<sub>0</sub>p<sub>0</sub> + μ<sub>2</sub>p<sub>2</sub> = (λ<sub>1</sub> + μ<sub>1</sub>)p<sub>1</sub></b></li>
+    <li>狀態 n：<b>λ<sub>n−1</sub>p<sub>n−1</sub> + μ<sub>n+1</sub>p<sub>n+1</sub> = (λ<sub>n</sub> + μ<sub>n</sub>)p<sub>n</sub></b></li>
+  </ul>
+  <p><span class="sup">補充</span>左邊是「從左邊鄰居來 + 從右邊鄰居來」，右邊是「從 n 往右走 + 往左走」。</p>
+  <h3>④ 解出 p<sub>n</sub>（p.12–13）</h3>
+  <ol>
+    <li>由狀態 0 的方程式：<b>p<sub>1</sub> = (λ<sub>0</sub>/μ<sub>1</sub>) p<sub>0</sub></b>。</li>
+    <li>代入狀態 1 的方程式：p<sub>2</sub> = (λ<sub>1</sub>/μ<sub>2</sub>)p<sub>1</sub> + (1/μ<sub>2</sub>)(μ<sub>1</sub>p<sub>1</sub> − λ<sub>0</sub>p<sub>0</sub>)，括號裡就是狀態 0 的方程式，等於 0（講義用紅線劃掉），所以 <b>p<sub>2</sub> = (λ<sub>1</sub>λ<sub>0</sub>)/(μ<sub>2</sub>μ<sub>1</sub>) p<sub>0</sub></b>。</li>
+    <li>用<b>數學歸納法</b>得到：</li>
+  </ol>
+  <div class="callout tip"><b>p<sub>n</sub> = (λ<sub>n−1</sub>λ<sub>n−2</sub>⋯λ<sub>0</sub>) ⁄ (μ<sub>n</sub>μ<sub>n−1</sub>⋯μ<sub>1</sub>) · p<sub>0</sub> = p<sub>0</sub> ∏<sub>i=0</sub><sup>n−1</sup> λ<sub>i</sub>/μ<sub>i+1</sub>，n = 1, 2, …</b>　（式 3）<br>
+  因為 Σ p<sub>n</sub> = 1：<b>p<sub>0</sub> = 1 ⁄ [ 1 + Σ<sub>n=1</sub><sup>∞</sup> ∏<sub>i=0</sub><sup>n−1</sup> λ<sub>i</sub>/μ<sub>i+1</sub> ]</b>　（式 4）</div>
+  <p>講義 p.13：<b>以下討論的排隊模型，只要屬於生死過程，就可以直接用式 (3) 和式 (4)</b>。後面每個模型都是「寫出 λ<sub>n</sub>、μ<sub>n</sub> → 代入式 3、4」。<span class="sup">補充</span>其實只要看相鄰兩個狀態之間的「切線」：往右的流量 = 往左的流量，λ<sub>n−1</sub>p<sub>n−1</sub> = μ<sub>n</sub>p<sub>n</sub>，就直接得到式 3。</p>
+
+  <div class="figure" id="fig-chain-wrap">
+    <div class="fig-title">四種模型的狀態轉移圖 <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-chain"></div><div class="readout" id="chain-out"></div></div>
+    <div class="controls"></div>
+    <div class="caption">依講義 p.11（生死過程）、p.15（M/M/1）、p.29（M/M/S，講義用紅框框出 1 到 S−1 這段 μ 會變的區域）、p.34（M/M/1/K）重繪。上面的箭頭是到達（λ<sub>n</sub>），下面是離開（μ<sub>n</sub>）。M/M/S 的 S 取 3、M/M/S/K 取 S = 2、K = 5（就是第 9 節保養廠的例子）。</div>
+  </div>
+
+  <h2 id="mm1">4. M/M/1 排隊系統（p.14–23）<span class="en">（M/M/1/∞ Queuing System）</span></h2>
+  <h3>① 系統描述（p.14–15）</h3>
+  <ul>
+    <li>顧客到達時，服務台空著就直接服務，否則排隊。</li>
+    <li>顧客依 <b>Poisson 分佈</b>到達，用 <b>FIFO</b>（先進先出）的順序接受服務。</li>
+    <li>服務時間是 <b>IID</b> 的隨機變數，共同的分佈是<b>指數分佈</b>。（IID：獨立且同分佈，每個顧客的服務時間互不影響、來自同一個分佈）</li>
+    <li>p.15 的圖：到達率 λ → Queue → Server（服務率 μ）。狀態轉移圖每一格往右都是 λ、往左都是 μ。</li>
+  </ul>
+  <h3>② 平衡方程式與解（p.16–19）</h3>
+  <ul>
+    <li>平均到達率 λ、平均服務率 μ，i 是系統中的顧客數，P(i) 是系統有 i 個顧客的機率（p.16）。平衡方程式：
+      <ul>
+        <li>λP(0) = μP(1)，i = 0</li>
+        <li>(λ + μ)P(i) = λP(i − 1) + μP(i + 1)，i ≥ 1</li>
+      </ul>
+      解出來是 <b>P(i) = (λ/μ)P(i − 1)</b>，i ≥ 1。</li>
+    <li>一路代下去（p.17）：令 <b>ρ = λ/μ</b>，P(1) = ρP(0)、P(2) = ρ²P(0)、…、<b>P(i) = ρ<sup>i</sup>P(0)</b>。</li>
+    <li><b>Traffic Intensity（流量強度）</b>（p.18）：P(0) 是服務台空閒的機率。因為 P(0) &gt; 0，系統要能達到穩態的必要條件是 <b>ρ = λ/μ &lt; 1</b>。意思是<b>到達率不能超過服務率</b>（講義紅字），否則佇列會無限變長，工作要等無限久。</li>
+    <li>求 P<sub>0</sub>（p.19）：機率總和 = 1 → P<sub>0</sub>[1 + ρ + ρ² + …] = 1。括號是<b>等比級數</b>（Geometric Series）= 1/(1 − ρ)，所以 <b>P<sub>0</sub> = 1 − ρ</b>，<b>P<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)</b>，n ≥ 0。P<sub>0</sub> 是系統中沒有顧客的機率，也就是<b>服務設施閒置的機率</b>。<span class="sup">補充</span>等比級數 1 + ρ + ρ² + … = 1/(1 − ρ) 只有在 ρ &lt; 1 時才收斂，這就是穩態條件的來源。</li>
+  </ul>
+  <h3>③ 四個績效指標（p.20–23）</h3>
+  <ul>
+    <li><b>ρ = 1 − P(0)</b> 是<b>服務台忙碌的機率</b>（p.20，講義紅字），也叫使用率。</li>
+    <li>(a) 系統平均人數 <b>L<sub>s</sub> = λ/(μ − λ)</b>（p.20–21）。推導（p.21）：L = Σ nρ<sup>n</sup>(1 − ρ) = Σnρ<sup>n</sup> − Σnρ<sup>n+1</sup> = (0 + ρ + 2ρ² + 3ρ³ + …) − (0 + ρ² + 2ρ³ + …) = ρ + ρ² + ρ³ + … = ρ · 1/(1 − ρ) = <b>ρ/(1 − ρ) = λ/(μ − λ)</b>。</li>
+    <li>(c) 系統平均停留時間（dwell time）<b>W<sub>s</sub> = 1/(μ − λ)</b>：由 (a) 和 Little's Law L = λW 得到（p.22）。</li>
+    <li>(b) 平均等候時間 <b>W<sub>q</sub> = W − 1/μ = λ/(μ(μ − λ))</b>：停留時間 = 排隊時間 + 自己被服務的時間 1/μ（p.22）。</li>
+    <li>平均排隊長度 <b>L<sub>q</sub> = λW<sub>q</sub> = λ²/(μ(μ − λ))</b>（p.22）；p.23 也寫成 L<sub>q</sub> = Σ<sub>i≥1</sub>(i − 1)P(i) = <b>ρ²/(1 − ρ)</b>，W<sub>q</sub> = L<sub>q</sub>/λ = ρ²/(λ(1 − ρ))。</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>指標</th><th>意思</th><th>M/M/1 公式</th></tr>
+    <tr><td>L（L<sub>s</sub>）</td><td>系統中平均顧客數（排隊 + 服務中）</td><td>λ/(μ − λ) = ρ/(1 − ρ)</td></tr>
+    <tr><td>L<sub>q</sub></td><td>平均排隊長度（不含服務中）</td><td>λ²/(μ(μ − λ)) = ρ²/(1 − ρ)</td></tr>
+    <tr><td>W（W<sub>s</sub>）</td><td>平均停留時間（排隊 + 服務）</td><td>1/(μ − λ)</td></tr>
+    <tr><td>W<sub>q</sub></td><td>平均等候時間（只算排隊）</td><td>λ/(μ(μ − λ))</td></tr>
+  </table></div>
+  <p>四個指標的關係：<b>L = λW、L<sub>q</sub> = λW<sub>q</sub>、W = W<sub>q</sub> + 1/μ</b>。知道其中一個就能推出其他三個。<span class="sup">補充</span>L − L<sub>q</sub> = ρ，就是平均「正在被服務」的人數。</p>
+
+  <div class="figure" id="fig-sim-wrap">
+    <div class="fig-title">M/M/1 模擬：佇列長度 N(t) 與 Little's Law <span class="tag">動畫</span></div>
+    <div class="fig-body"><div id="fig-sim"></div><div class="readout" id="sim-out"></div></div>
+    <div class="controls" id="sim-ctl"></div>
+    <div class="caption"><span class="sup self">自編模擬</span>講義沒有這張圖。μ 固定為每單位時間 1 個，λ 依選的 ρ 決定；到達間隔和服務時間都用指數分佈亂數產生（固定亂數種子，按「換一組亂數」可以重抽）。上方是目前排隊的情形，下方是系統人數 N(t) 的變化。時間拉長後，實測的平均人數會接近 ρ/(1 − ρ)，而且一直滿足 L ≈ λ × W。ρ 越接近 1，N(t) 衝得越高、越久才回到 0。</div>
+  </div>
+
+  <h2 id="ex-post">5. 例題：郵局窗口（p.24–26）<span class="en">（Example: M/M/1）</span></h2>
+  <p><b>題目</b>（p.24）：某郵局有一個專門辦理郵寄業務的窗口，中午 12:00 到下午 1:00 來辦郵寄的顧客呈指數分配，平均每小時 30 人；每位顧客的服務時間也呈指數分配，平均 1.5 分鐘。求有五位以上顧客的機率。</p>
+  <ol>
+    <li>這是 M/M/1 模式：<b>λ = 30/hr</b>；1/μ = 1.5 min = 1/40 hr → <b>μ = 40/hr</b>（p.24）。<span class="sup">補充</span>題目給的是「平均服務時間」，要取倒數變成服務率；單位要統一成每小時。</li>
+    <li>ρ = λ/μ = 30/40 = <b>0.75</b>（p.25）。</li>
+    <li>代入公式（p.25）：
+      <ul>
+        <li>L = λ/(μ − λ) = 30/(40 − 30) = <b>3 位顧客</b></li>
+        <li>L<sub>q</sub> = λ²/(μ(μ − λ)) = 30²/(40 × 10) = <b>2.25 位顧客</b></li>
+        <li>W = 1/(μ − λ) = 1/10 hr = <b>0.1 hr = 6 min</b></li>
+        <li>W<sub>q</sub> = λ/(μ(μ − λ)) = 30/(40 × 10) = <b>0.075 hr = 4.5 min</b></li>
+      </ul></li>
+    <li>p<sub>n</sub> = ρ<sup>n</sup>(1 − ρ) = (0.75)<sup>n</sup>(1 − 0.75)（p.26）：p<sub>0</sub> = 0.250、p<sub>1</sub> = 0.188、p<sub>2</sub> = 0.141、p<sub>3</sub> = 0.105、p<sub>4</sub> = 0.079。</li>
+    <li>五位以上的機率 = 1 − Σ<sub>n=0</sub><sup>4</sup> p<sub>n</sub> = 1 − 0.763 = <b>0.237</b>（p.26）。<span class="sup self">自編驗算</span>M/M/1 裡 P(N ≥ k) = ρ<sup>k</sup>，0.75<sup>5</sup> = 0.2373，和講義一樣。</li>
+  </ol>
+
+  <h2 id="mms">6. M/M/S/∞：多個服務台（p.27–33）<span class="en">（M/M/S/∞ Queuing Model）</span></h2>
+  <ul>
+    <li>系統描述（p.27）：顧客依速率 λ 的 Poisson 過程到達；服務時間是參數 μ 的指數分佈；有 <b>s 個服務台</b>，依到達順序服務。</li>
+    <li><b>穩定條件：λ &lt; sμ</b>，也就是 <b>ρ = λ/(sμ) &lt; 1</b>（p.27）。<span class="sup">補充</span>注意這裡的 ρ 除以 sμ，是「每個服務台」的使用率，和 M/M/1 的 ρ = λ/μ 定義不同。</li>
+    <li>p.28 的圖：一條佇列（長度可到無限）、S 個服務台，每個服務率 μ。</li>
+    <li><b>λ<sub>n</sub> 與 μ<sub>n</sub></b>（p.29–30）：λ<sub>n</sub> = λ（n = 0, 1, …）；<b>μ<sub>n</sub> = nμ</b>（n = 1, 2, …, s − 1），<b>μ<sub>n</sub> = sμ</b>（n = s, s + 1, …）。<span class="sup">補充</span>系統有 n 個人且 n &lt; s 時，n 個服務台在忙，所以總離開速率是 nμ；人數超過 s 時，s 個服務台全忙，最多就是 sμ。</li>
+    <li>式 (3) 的乘積（p.30）：
+      <ul>
+        <li>n = 1, 2, …, s − 1：λ<sup>n</sup> ⁄ [(1μ)(2μ)⋯(nμ)] = <b>(λ/μ)<sup>n</sup> ⁄ n!</b></li>
+        <li>n = s, s + 1, …：λ<sup>n</sup> ⁄ [(1μ)(2μ)⋯(sμ)(sμ)<sup>n−s</sup>] = <b>(λ/μ)<sup>n</sup> ⁄ (s! s<sup>n−s</sup>)</b></li>
+      </ul></li>
+  </ul>
+  <div class="callout tip"><b>p<sub>n</sub> = (λ/μ)<sup>n</sup> ⁄ n! · p<sub>0</sub></b>，n = 1, …, s − 1　　<b>p<sub>n</sub> = (λ/μ)<sup>n</sup> ⁄ (s! s<sup>n−s</sup>) · p<sub>0</sub></b>，n = s, s + 1, …<br>
+  <b>p<sub>0</sub> = [ Σ<sub>n=0</sub><sup>s−1</sup> (λ/μ)<sup>n</sup> ⁄ n! + (λ/μ)<sup>s</sup> ⁄ s! · 1 ⁄ (1 − λ/(sμ)) ]<sup>−1</sup></b>（p.31）</div>
+  <ul>
+    <li>p<sub>0</sub> 的推導（p.31）：n ≥ s 那段是 (λ/μ)<sup>s</sup>/s! × Σ<sub>n≥s</sub>(λ/(sμ))<sup>n−s</sup>，是等比級數，所以<b>必須 ρ = λ/(sμ) &lt; 1</b>。</li>
+    <li><b>L<sub>q</sub></b>（p.32）：L<sub>q</sub> = Σ<sub>n≥s</sub>(n − s)p<sub>n</sub> = Σ<sub>i≥0</sub> i·p<sub>s+i</sub> = p<sub>0</sub>(λ/μ)<sup>s</sup>/s! · ρ Σ iρ<sup>i−1</sup>。用 Σ iρ<sup>i−1</sup> = d/dρ Σρ<sup>i</sup> = d/dρ [1/(1 − ρ)] = 1/(1 − ρ)²，得到：</li>
+  </ul>
+  <div class="callout tip"><b>L<sub>q</sub> = (λ/μ)<sup>s</sup>ρ ⁄ (s!(1 − ρ)²) · p<sub>0</sub></b>，ρ = λ/(sμ)<br>
+  <b>W<sub>q</sub> = L<sub>q</sub>/λ</b>　　<b>W = W<sub>q</sub> + 1/μ</b>　　<b>L = λ(W<sub>q</sub> + 1/μ) = L<sub>q</sub> + λ/μ</b>（p.33）</div>
+  <p>其餘的績效指標用 Little 公式和基本關係求得（p.32–33）。<span class="sup">補充</span>λ/μ 是平均「正在被服務」的人數（平均有幾個服務台在忙）；s = 1 時這組公式就變回 M/M/1。</p>
+
+  <h2 id="mm1k">7. M/M/1/K：容量有限（p.34–40）<span class="en">（M/M/1/K）</span></h2>
+  <ul>
+    <li>系統描述（p.34）：到達是速率 λ 的 Poisson 過程；服務時間是參數 μ 的指數分佈；<b>一個服務台</b>；<b>佇列容量有限 = K</b>；排隊規則 <b>FCFS</b>（先到先服務，和 FIFO 一樣）。狀態 k 表示系統裡有 k 個顧客，最多到 K。<span class="sup">補充</span>在網路裡就是緩衝區大小有限的節點：緩衝區滿了，新來的封包被丟掉。</li>
+    <li>到達率與服務率（p.35）：<b>λ<sub>n</sub> = λ</b>（n = 0, 1, …, K − 1），<b>λ<sub>n</sub> = 0</b>（n = K, K + 1, …）；μ<sub>n</sub> = μ（n = 1, 2, …）。</li>
+    <li>代入式 (3)、(4)（p.35–36）：p<sub>0</sub> = 1 ⁄ Σ<sub>n=0</sub><sup>K</sup> ρ<sup>n</sup>，用<b>有限總和（finite sum）</b>公式 Σ<sub>n=0</sub><sup>K</sup> x<sup>n</sup> = (1 − x<sup>K+1</sup>)/(1 − x)（x ≠ 1），= K + 1（x = 1）：</li>
+  </ul>
+  <div class="callout tip"><b>p<sub>n</sub> = ρ<sup>n</sup>p<sub>0</sub> = (1 − ρ) ⁄ (1 − ρ<sup>K+1</sup>) · ρ<sup>n</sup></b>（ρ ≠ 1）　<b>= 1 ⁄ (K + 1)</b>（ρ = 1），n = 0, 1, …, K</div>
+  <ul>
+    <li><b>這個模式的穩態不需要 ρ = λ/μ &lt; 1</b>（p.36）。<span class="sup">補充</span>因為只加 K + 1 項，總和一定有限；人再多也只到 K，不會無限排下去。</li>
+    <li><b>L 的推導</b>（p.37–38）：L = Σ kρ<sup>k</sup>P<sub>0</sub> = ρP<sub>0</sub> Σ kρ<sup>k−1</sup> = ρP<sub>0</sub>(Σρ<sup>k</sup>)′ = ρP<sub>0</sub>((ρ − ρ<sup>K+1</sup>)/(1 − ρ))′，用<b>商的微分法則（Quotient rule）</b>(f/g)′ = (f′g − fg′)/g² 算出來（p.38 是老師的手寫推導）。</li>
+  </ul>
+  <div class="callout tip">ρ ≠ 1：<b>L = ρ[Kρ<sup>K+1</sup> − (K + 1)ρ<sup>K</sup> + 1] ⁄ ((1 − ρ<sup>K+1</sup>)(1 − ρ))</b>　　ρ = 1：<b>L = K/2</b>（p.39）<br>
+  <b>L<sub>q</sub> = L − (1 − p<sub>0</sub>)</b>（p.39）</div>
+  <ul>
+    <li><span class="sup">補充</span>L<sub>q</sub> = L − (1 − p<sub>0</sub>)：1 − p<sub>0</sub> 是服務台忙碌的機率，也就是平均正在服務的人數。這裡不能用 ρ，因為有些人被擋掉了。</li>
+    <li><b>有效到達率（effective arrival rate）</b>（p.40）：系統滿了（機率 p<sub>K</sub>）的時候，來的人進不去。真正進入系統的速率是 <b>λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)</b>，被擋掉的是 λ<sub>lost</sub> = λp<sub>K</sub>。<b>用 Little 公式時要用 λ<sub>eff</sub></b>：<b>W = L/λ<sub>eff</sub>、W<sub>q</sub> = L<sub>q</sub>/λ<sub>eff</sub></b>。<span class="sup">補充</span>被擋掉的人沒有在系統裡待過，不能算進「每人平均停留時間」。p<sub>K</sub> 在電話系統裡叫<b>呼損率（blocking probability）</b>，就是第 11 節戲院例題問的。</li>
+  </ul>
+
+  <h2 id="mmsk">8. M/M/S/K：多服務台、容量有限（p.41–43）<span class="en">（M/M/S/K）</span></h2>
+  <ul>
+    <li>到達率與服務率（p.41）：<b>λ<sub>n</sub> = λ</b>（n = 0, …, K − 1），<b>0</b>（n ≥ K）；<b>μ<sub>n</sub> = nμ</b>（n = 1, …, s − 1），<b>sμ</b>（n = s, …, K）。</li>
+    <li>代入式 (3)、(4)（p.41–42）：</li>
+  </ul>
+  <div class="callout tip"><b>p<sub>n</sub> = (λ/μ)<sup>n</sup> ⁄ n! · p<sub>0</sub></b>（n = 1, …, s − 1）　<b>p<sub>n</sub> = (λ/μ)<sup>n</sup> ⁄ (s! s<sup>n−s</sup>) · p<sub>0</sub></b>（n = s, …, K）　<b>p<sub>n</sub> = 0</b>（n &gt; K）<br>
+  <b>p<sub>0</sub> = [ 1 + Σ<sub>n=1</sub><sup>s−1</sup> (λ/μ)<sup>n</sup> ⁄ n! + (λ/μ)<sup>s</sup> ⁄ s! · (1 − (λ/(sμ))<sup>K−s+1</sup>) ⁄ (1 − λ/(sμ)) ]<sup>−1</sup></b>（p.42）<br>
+  <b>L<sub>q</sub> = (λ/μ)<sup>s</sup>ρ ⁄ (s!(1 − ρ)²) · p<sub>0</sub> · [(K − s)(ρ − 1)ρ<sup>K−s</sup> − ρ<sup>K−s+1</sup> + 1]</b>（ρ = λ/(sμ) ≠ 1，p.42）</div>
+  <ul>
+    <li>p.42 用等比級數的有限總和公式 a + ar + … + ar<sup>n−1</sup> = a(1 − r<sup>n</sup>)/(1 − r) 把 n = s 到 K 那段加起來。講義用箭頭指出 L<sub>q</sub> 前面那一塊（虛線框）和 <b>M/M/S/∞ 的 L<sub>q</sub> 一樣</b>，多乘的中括號是容量有限造成的修正。<span class="sup">補充</span>K → ∞ 且 ρ &lt; 1 時，ρ<sup>K−s</sup> → 0，中括號 → 1，就變回 M/M/S/∞。</li>
+    <li><b>L 與 L<sub>q</sub> 的關係</b>（p.43）：<b>L = L<sub>q</sub> + Σ<sub>n=0</sub><sup>s−1</sup> n·p<sub>n</sub> + s(1 − Σ<sub>n=0</sub><sup>s−1</sup> p<sub>n</sub>)</b>。<span class="sup">補充</span>後面兩項是平均忙碌的服務台數：人數少於 s 時有 n 台在忙，人數 ≥ s 時 s 台全忙。</li>
+    <li>用 Little 公式一樣要用有效到達率（p.43）：<b>λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)</b>，<b>W = L/λ<sub>eff</sub>、W<sub>q</sub> = L<sub>q</sub>/λ<sub>eff</sub></b>。</li>
+  </ul>
+
+  <div class="figure" id="fig-calc-wrap">
+    <div class="fig-title">M/M/S/K 計算器（S = 1、K = ∞ 就是 M/M/1） <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-calc"></div><div class="readout" id="calc-out"></div></div>
+    <div class="controls" id="calc-ctl">
+      <label style="display:flex;gap:6px;align-items:center">λ <input type="number" id="calc-l" min="0.01" step="0.1" value="30" style="width:70px" aria-label="到達率 λ"></label>
+      <label style="display:flex;gap:6px;align-items:center">μ <input type="number" id="calc-m" min="0.01" step="0.1" value="40" style="width:70px" aria-label="每個服務台的服務率 μ"></label>
+      <label style="display:flex;gap:6px;align-items:center">S <input type="number" id="calc-s" min="1" max="10" step="1" value="1" style="width:56px" aria-label="服務台數 S"></label>
+      <label style="display:flex;gap:6px;align-items:center">K <input type="number" id="calc-k" min="1" max="200" step="1" value="5" style="width:60px" aria-label="系統容量 K"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="calc-inf" checked> K = ∞</label>
+    </div>
+    <div class="caption">用式 (3)、(4) 直接把 p<sub>n</sub> 一個一個算出來，再算 L = Σnp<sub>n</sub>、L<sub>q</sub> = Σ(n − S)p<sub>n</sub>、λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)、W = L/λ<sub>eff</sub>、W<sub>q</sub> = L<sub>q</sub>/λ<sub>eff</sub>。上面三個按鈕載入講義的例題數字，可以對照第 5、9、11 節的答案。長條是 p<sub>n</sub>，橘色是 n ≥ S（有人在排隊），紅色是 p<sub>K</sub>（滿了，新來的被擋掉）。</div>
+  </div>
+
+  <h2 id="ex-garage">9. 例題：汽車保養廠（p.44–49）<span class="en">（Example: M/M/2/5）</span></h2>
+  <p><b>題目</b>（p.44）：保養廠有 2 個升降工作台（各 1 位維修員），另外可以停放 3 輛車；汽車進不了保養廠就會離開。到達呈指數分配，平均每小時 2 輛；維修時間呈指數分配，平均 40 分鐘；每位顧客平均消費 $1350。求：(a) 廠內有 n 位顧客的機率、(b) 有效到達率、(c) 每天營業 10 小時因顧客進不來而損失的營業額、(d) 兩工作台的期望車輛數、(e) 每位維修員每天空閒時間的百分比、(f) 等候維修的期望車輛數、(g) 每位顧客在廠內的期望時間。</p>
+  <ol>
+    <li><b>(a)</b>（p.45–46）：這是 <b>M/M/s/K，s = 2、K = 5</b>（2 台在修 + 3 輛在等）。λ<sub>n</sub> = 2/hr（n = 0, …, 4）；1/μ = 40 min = 2/3 hr → <b>μ = 1.5/hr</b>；μ<sub>1</sub> = 1.5、μ<sub>n</sub> = 3（n = 2, …, 5）。λ/μ = 2/1.5 = 4/3。
+      <ul>
+        <li>p<sub>1</sub> = (4/3)p<sub>0</sub>、p<sub>2</sub> = ½(4/3)²p<sub>0</sub>、p<sub>3</sub> = ¼(4/3)³p<sub>0</sub>、p<sub>4</sub> = ⅛(4/3)<sup>4</sup>p<sub>0</sub>、p<sub>5</sub> = <sup>1</sup>⁄<sub>16</sub>(4/3)<sup>5</sup>p<sub>0</sub>（p.46）。<span class="sup">補充</span>n ≥ 2 時分母是 2!·2<sup>n−2</sup> = 2<sup>n−1</sup>。</li>
+        <li>機率總和 = 1，算出 <b>p<sub>0</sub> = 0.2236</b>，p<sub>1</sub> = 0.2981、p<sub>2</sub> = 0.1988、p<sub>3</sub> = 0.1325、p<sub>4</sub> = 0.0883、<b>p<sub>5</sub> = 0.0589</b>（p.46；講義這頁 p<sub>5</sub> 印成 0.058，下一頁用 0.0589）。</li>
+      </ul></li>
+    <li><b>(b)</b>（p.47）：λ<sub>eff</sub> = λ(1 − p<sub>5</sub>) = 2(1 − 0.0589) = <b>1.8822 cars/hr</b>。</li>
+    <li><b>(c)</b>（p.47）：每小時進不來的車 λp<sub>5</sub> = 2(0.0589) = 0.1178 輛；每天 10 小時損失 $1350 × 10 × λp<sub>5</sub> = <b>$1590.3</b>。</li>
+    <li><b>(d)</b>（p.48）：兩工作台的期望車輛數（正在修的車）= p<sub>1</sub> + 2(p<sub>2</sub> + p<sub>3</sub> + p<sub>4</sub> + p<sub>5</sub>) = <b>1.2551 輛</b>。<span class="sup">補充</span>廠裡只有 1 輛時只有 1 台在修；2 輛以上兩台都在修。</li>
+    <li><b>(e)</b>（p.48）：每位維修員空閒的比例 = (2p<sub>0</sub> + p<sub>1</sub>)/2 = <b>37.27%</b>。<span class="sup">補充</span>沒車時兩人都閒（2 個人份），1 輛車時一人閒；除以 2 變成每人平均。也可以用 1 − 1.2551/2 = 37.25% 驗算（差異是四捨五入）。</li>
+    <li><b>(f)</b>（p.48）：等候維修的期望車輛數 L<sub>q</sub> = Σ<sub>n=3</sub><sup>5</sup>(n − 2)p<sub>n</sub> = p<sub>3</sub> + 2p<sub>4</sub> + 3p<sub>5</sub> = <b>0.4858 輛</b>。</li>
+    <li><b>(g)</b>（p.49）：W<sub>q</sub> = L<sub>q</sub>/λ<sub>eff</sub> = 0.4858/1.8822 = 0.2581 hr = <b>15.49 min</b>；W = W<sub>q</sub> + 1/μ = 15.49 + 40 = <b>55.49 min</b>。</li>
+  </ol>
+
+  <h2 id="ex-machine">10. 例題：工人看管機器（p.50–51）<span class="en">（Example: Finite Source）</span></h2>
+  <p><b>題目</b>（p.50）：工廠買了許多同型的機器，要決定一名工人應該看管幾台。機器正常運轉時不需要看管。每台機器的正常運轉時間服從平均 120 分鐘的指數分配，工人看管（修理）一台機器的時間服從平均 12 分鐘的指數分配。每名工人只看管自己的機器，工廠要求每台機器的正常運轉時間不得少於 87.5%。每名工人最多能看管幾台？</p>
+  <ul>
+    <li>講義解答（p.51）：這是 <b>M/M/1、有限來源</b>的排隊系統。每名工人最多看管 k 台。<span class="sup">補充</span>「有限來源」就是 Kendall 記號的 E（顧客來源母體）是有限的 k：只有 k 台機器會壞，已經壞掉在等修的機器不會再「到達」。所以到達率會隨狀態變小：λ<sub>n</sub> = (k − n)λ，不是固定的 λ。</li>
+    <li>λ = ½（每小時壞 0.5 次，因為平均 2 小時壞一次）、μ = 5（每小時修 5 台），所以 <b>ρ = 1/10</b>。</li>
+    <li>L<sub>s</sub> = k − (μ/λ)(1 − P<sub>0</sub>)，P<sub>0</sub> = [ Σ<sub>n=0</sub><sup>k</sup> k!/(k − n)! · ρ<sup>n</sup> ]<sup>−1</sup>。（講義在 L<sub>s</sub> 後面又寫了「= k − ρ(1 − P<sub>0</sub>)」，應該是 k − (1 − P<sub>0</sub>)/ρ，表格的數字是用 μ/λ 算的。）</li>
+    <li>要求：<b>停止運轉的機器數 L<sub>s</sub> ≤ 0.125k</b>（運轉時間至少 87.5%，停機最多 12.5%）。</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>k</th><th>P<sub>0</sub></th><th>L<sub>s</sub></th><th>L<sub>s</sub> ≤ 0.125k？</th></tr>
+    <tr><td>1</td><td>10/11</td><td>0.091</td><td>是（0.125）</td></tr>
+    <tr><td>2</td><td>50/61</td><td>0.197</td><td>是（0.25）</td></tr>
+    <tr><td>3</td><td>500/683</td><td>0.321</td><td>是（0.375）</td></tr>
+    <tr><td>4</td><td>1250/1933</td><td>0.467</td><td>是（0.5）</td></tr>
+    <tr><td>5</td><td>2500/4433</td><td>0.640</td><td><b>否</b>（0.625）</td></tr>
+  </table></div>
+  <p>結論（p.51）：<b>一名工人最多只能看管 4 台機器</b>。<span class="sup self">自編驗算</span>k = 4：P<sub>0</sub> = 1/(1 + 0.4 + 0.12 + 0.024 + 0.0024) = 1/1.5464 = 0.6467，L<sub>s</sub> = 4 − 10 × (1 − 0.6467) = 0.467，和表格相同。</p>
+
+  <h2 id="ex-theater">11. 例題：戲院售票窗口（p.52–53）<span class="en">（Example: M/M/3/30）</span></h2>
+  <p><b>題目</b>（p.52）：戲院有三個售票窗口，每個窗口賣一位客人平均 5 分鐘，依指數分佈；到達戲院每小時平均 6 人，依 Poisson 分佈；等候列的長度為 30 個人。求 (1) 系統中有 n 個客人的機率、(2) 系統的呼損率（系統已滿，再到達的客人不能進入而馬上離開的機率）。</p>
+  <ol>
+    <li>講義解答（p.53）：此題為 <b>M/M/3/30</b>，S = 3、K = 30、λ = 6 人/小時；μ = 60/5 = <b>12 人/小時</b>；<b>ρ = λ/(3μ) = 1/6 &lt; 1</b>；λ/μ = 1/2。</li>
+    <li>先求 P<sub>0</sub>：Σ<sub>n=0</sub><sup>3</sup> (1/n!)(½)<sup>n</sup> + (3³/3!) Σ<sub>n=4</sub><sup>30</sup>(1/6)<sup>n</sup> = 1 + ½ + ½(½)² + ⅙(½)³ + (9/2) × (1/6)<sup>4</sup>[1 − (1/6)<sup>27</sup>] ⁄ (1 − 1/6) = <b>1.65</b>，所以 <b>P<sub>0</sub> = 1/1.65 = 0.61</b>。<span class="sup">補充</span>(λ/μ)<sup>n</sup>/(s!s<sup>n−s</sup>) 可以改寫成 (s<sup>s</sup>/s!)ρ<sup>n</sup>，所以 n ≥ 4 那段寫成 (3³/3!)(1/6)<sup>n</sup>。</li>
+    <li>(1) <b>P<sub>n</sub> = (1/n!)(½)<sup>n</sup> × 0.61</b>（0 ≤ n &lt; 3）；<b>P<sub>n</sub> = 1/(3!·3<sup>n−3</sup>) · (½)<sup>n</sup> × 0.61</b>（3 ≤ n ≤ 30）。（講義寫 3 ≤ n &lt; 30，n = 30 也適用同一條式子。）</li>
+    <li>(2) 呼損率 <b>P<sub>N</sub> = ρ<sup>N</sup>/(s!s<sup>N−s</sup>) · P<sub>0</sub> = 1/(3!·3<sup>27</sup>) · (½)<sup>30</sup> × 0.61 ≈ 0</b>（N = 30，講義的 ρ<sup>N</sup> 指 (λ/μ)<sup>N</sup>）。</li>
+  </ol>
+  <p><span class="sup">補充</span>講義把「等候列長度 30」當成系統容量 K = 30 來算。到達率遠小於三個窗口的服務能力（ρ = 1/6），幾乎不會排到 30 人，所以呼損率幾乎是 0。</p>
+
+  <h2 id="hw">12. HW：超市結帳（p.54）<span class="en">（Homework）</span></h2>
+  <p><b>題目</b>（p.54）：超市經理相信，顧客要<b>排隊等候 8 分鐘</b>、而且<b>在等候系統裡共花 10 分鐘</b>（不含真正購物的時間）是難以接受的。經理想用下列兩個方案之一縮短顧客等待時間：（1）<b>增聘一位員工打包貨品</b>；（2）<b>增加一個結帳櫃台</b>。</p>
+  <p><span class="sup">補充</span>講義只列題目。題目給的兩個數字就是 W<sub>q</sub> = 8 min、W = 10 min，可以用 W = W<sub>q</sub> + 1/μ 求出服務時間，再用 M/M/1 的公式求 λ。方案（1）是讓服務變快（μ 變大，仍是 1 個服務台）；方案（2）是多一個服務台（變成 M/M/2）。比較兩者的 W<sub>q</sub>、W，對應第 4 節和第 6 節的公式。</p>
+
+  <h2 id="mg1">13. M/G/1 與 Pollaczek–Khinchin 公式（p.55–65）<span class="en">（M/G/1 Queue）</span></h2>
+  <h3>① 系統描述：為什麼不是 Markov（p.55–57）</h3>
+  <ul>
+    <li><b>M</b>（memoryless）：Poisson 到達，強度 λ；<b>G</b>（general）：一般的服務時間分佈，平均 S = 1/μ；<b>1</b>：一個服務台，負載 <b>ρ = λS</b>（穩定的佇列要 ρ &lt; 1）（p.55）。</li>
+    <li>系統人數 N(t) <b>不再是 Markov 過程</b>（p.55、p.57）。從狀態 N = n 變成 n − 1（一個顧客離開）的機率，<b>還跟正在服務的那位已經服務了多久有關</b>（講義紅字），而這個資訊不在 N(t) 裡面。<b>只有服務時間是指數分佈時</b>，已經服務了多久不影響（無記憶性）。</li>
+    <li>p.56 的圖：Poisson 到達 λ → 佇列 → 服務台，服務時間 T<sub>s</sub> 用兩個數字描述：<b>μ = 1/E[T<sub>s</sub>]</b>、<b>cv² = VAR[T<sub>s</sub>]/E[T<sub>s</sub>]²</b>。（E：期望值，也就是平均；VAR：變異數；cv²：變異係數的平方，衡量服務時間有多不規則。固定服務時間 cv² = 0，指數分佈 cv² = 1）</li>
+    <li>p.57 的圖：N(t) 是階梯狀的線，到達往上一格、離開往下一格。</li>
+  </ul>
+  <h3>② 平均等候時間的推導（p.58–61）</h3>
+  <ol>
+    <li>一個剛到的顧客要等的時間 W（只算在「等候室」裡的時間）= 前面排隊的人都服務完的時間 + 服務台上那位剩下的時間（p.58）：
+      <div class="callout tip"><b>E[W] = E[N<sub>q</sub>] · E[S] + E[R]</b>　（N<sub>q</sub>：等候的顧客數；E[S]：平均服務時間；R：<b>剩餘服務時間</b>，服務台空著時 R = 0）</div></li>
+    <li><b>PASTA 性質</b>（p.59）：因為是 Poisson 到達，到達的顧客看到的分佈，和任意時刻看到的分佈一樣。<span class="sup">補充</span>PASTA = Poisson Arrivals See Time Averages。所以「剛到的人看到的平均排隊人數」就是 E[N<sub>q</sub>]。</li>
+    <li>把等候室當成黑盒子用 Little's Law：E[N<sub>q</sub>] = λE[W]。代回第 1 步，E[W] = λE[W]E[S] + E[R] = ρE[W] + E[R]，所以（p.59）：
+      <div class="callout tip"><b>E[W] = E[R] ⁄ (1 − ρ)</b>，ρ = λE[S]，剩下要求 E[R]。</div></li>
+    <li><b>求 E[R]</b>（p.60–61）：用解釋「搭便車者悖論（hitchhiker's paradox）」的圖形方法。畫出服務台上的未完成工作量 R(t)：每個顧客開始服務時跳到 S<sub>i</sub>，然後以斜率 −1 降到 0，形成<b>鋸齒狀</b>的三角形，三角形之間可能有空閒（佇列空）。取一段很長的時間 t，<b>鋸齒線的平均值 = 三角形面積總和 ÷ 時間長度</b>。三角形個數 n 由到達率決定，平均 n = λt：
+      <div class="callout tip">E[R] = (1/t)∫<sub>0</sub><sup>t</sup>R(t′)dt′ = (1/t) Σ<sub>i=1</sub><sup>n</sup> ½S<sub>i</sub>² = (n/t) · (1/n)Σ ½S<sub>i</sub>² → <b>λ · ½E[S²]</b></div>
+      <span class="sup">補充</span>搭便車者悖論：隨機時間到路邊，等到的車距通常比平均車距長，因為比較容易落在長的間隔裡。這裡也一樣：服務時間越長的顧客，越容易被剛到的人「碰到」，所以 E[R] 用到的是 E[S²]，不是 E[S]。</li>
+  </ol>
+  <div class="callout tip"><b>E[W] = λE[S²] ⁄ (2(1 − ρ))</b>　Pollaczek–Khinchin 平均等候時間公式（p.61）</div>
+
+  <div class="figure" id="fig-res-wrap">
+    <div class="fig-title">剩餘服務時間 R(t) 的鋸齒圖 <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-res"></div><div class="readout" id="res-out"></div></div>
+    <div class="controls"></div>
+    <div class="caption">依講義 p.60 的圖重繪。<span class="sup self">自編模擬</span>λ = 0.5、E[S] = 1（ρ = 0.5），亂數產生 5000 個單位時間來算平均，圖只畫前 40 個單位時間。每個三角形的高 = 底 = 那位顧客的服務時間 S<sub>i</sub>，面積 = ½S<sub>i</sub>²；灰色虛線是 R(t) 的平均值。固定服務時間（cv² = 0）每個三角形一樣大；指數服務時間（cv² = 1）偶爾出現很大的三角形，面積是平方成長，所以平均 R 變大，等候時間也變長。</div>
+  </div>
+
+  <h3>③ 停留時間、人數與 C<sub>v</sub>² 的寫法（p.62–63）</h3>
+  <ul>
+    <li>平均停留時間（sojourn time）= 自己的服務時間 + 等候時間（p.62）：<b>E[T] = E[S] + E[W]</b>。</li>
+    <li><b>變異係數平方 C<sub>v</sub>²</b>（Squared coefficient of variation，p.62）：C<sub>v</sub>² = V[S]/E[S]²；E[S²] = V[S] + E[S]² = <b>(1 + C<sub>v</sub>²)E[S]²</b>。（V[S]：服務時間的變異數）</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>指標</th><th>用 E[S²] 寫</th><th>用 C<sub>v</sub>² 寫</th></tr>
+    <tr><td>E[W]（等候時間）</td><td>λE[S²] ⁄ (2(1 − ρ))</td><td>(1 + C<sub>v</sub>²)/2 · ρ/(1 − ρ) · E[S]</td></tr>
+    <tr><td>E[T]（停留時間）</td><td>E[S] + λE[S²] ⁄ (2(1 − ρ))</td><td>(1 + (1 + C<sub>v</sub>²)/2 · ρ/(1 − ρ)) · E[S]</td></tr>
+    <tr><td>E[N<sub>q</sub>]（等候人數）</td><td>λ²E[S²] ⁄ (2(1 − ρ))</td><td>(1 + C<sub>v</sub>²)/2 · ρ²/(1 − ρ)</td></tr>
+    <tr><td>E[N]（系統人數）</td><td>λE[S] + λ²E[S²] ⁄ (2(1 − ρ))</td><td>ρ + (1 + C<sub>v</sub>²)/2 · ρ²/(1 − ρ)</td></tr>
+  </table></div>
+  <p>依 p.62–63。人數的公式是把時間的公式用 Little's Law 乘上 λ 得到的（p.63：E[N<sub>q</sub>] = λE[W]、E[N] = λE[T]）。</p>
+  <h3>④ Pollaczek–Khinchin 公式（p.64–65）</h3>
+  <ul>
+    <li><b>Pollaczek–Khinchine 公式</b>原本說的是 M/G/1 佇列的佇列長度與服務時間分佈之間，用<b>拉普拉斯轉換（Laplace transform）</b>寫成的關係；這個名字也用來指平均佇列長度與平均等候／服務時間之間的關係（p.64）。<span class="sup">補充</span>拉普拉斯轉換：把一個函數（這裡是機率分佈）轉成另一個變數的函數，方便處理加總與捲積。考試用的是「平均值」版本。</li>
+  </ul>
+  <div class="callout tip"><b>L<sub>s</sub> = ρ/(1 − ρ) + ρ² ⁄ (2(1 − ρ)) · (cv² − 1)</b>　PK formula（p.65）</div>
+  <ul>
+    <li>從 PK 公式可以很容易推出 W<sub>s</sub>、L<sub>q</sub>、W<sub>q</sub> 等其他指標（p.65）。<span class="sup">補充</span>W<sub>s</sub> = L<sub>s</sub>/λ、W<sub>q</sub> = W<sub>s</sub> − 1/μ、L<sub>q</sub> = λW<sub>q</sub>。</li>
+    <li><b>隨機性一定會傷害系統的效能。隨機性越大（cv² 越大），佇列越長</b>（p.65）。</li>
+    <li><span class="sup">補充</span>cv² = 1（指數服務）時第二項是 0，L<sub>s</sub> = ρ/(1 − ρ)，正好是 M/M/1；cv² = 0（固定服務，M/D/1）時 L<sub>s</sub> 比 M/M/1 小。這個式子和上表的 E[N] = ρ + (1 + C<sub>v</sub>²)/2 · ρ²/(1 − ρ) 是同一個東西，通分整理就一樣。</li>
+  </ul>
+
+  <div class="figure" id="fig-pk-wrap">
+    <div class="fig-title">PK 公式：cv² 與 ρ 怎麼影響佇列長度 <span class="tag">互動</span></div>
+    <div class="fig-body"><div id="fig-pk"></div><div class="readout" id="pk-out"></div></div>
+    <div class="controls">
+      <label style="flex:1;display:flex;gap:8px;align-items:center">ρ <input type="range" id="pk-r" min="0.05" max="0.95" step="0.01" value="0.75" aria-label="負載 ρ"> <span id="pk-rv" class="t-mono"></span></label>
+      <label style="flex:1;display:flex;gap:8px;align-items:center">cv² <input type="range" id="pk-c" min="0" max="4" step="0.1" value="1" aria-label="變異係數平方 cv²"> <span id="pk-cv" class="t-mono"></span></label>
+    </div>
+    <div class="caption">用 p.63、p.65 的公式畫。橫軸是負載 ρ，縱軸是系統平均人數 L<sub>s</sub>（畫到 12）。灰色三條是 cv² = 0（M/D/1，固定服務時間）、1（M/M/1）、2；藍色是目前選的 cv²。ρ 越接近 1 曲線越陡，cv² 越大曲線越高。</div>
+  </div>
+
+  <h2 id="calc">14. 公式總表與自編例子<span class="en">（Formula Sheet）</span></h2>
+  <div class="tbl-wrap"><table>
+    <tr><th>模型</th><th>穩定條件</th><th>p<sub>0</sub>、p<sub>n</sub></th><th>指標</th></tr>
+    <tr><td>M/M/1</td><td>ρ = λ/μ &lt; 1</td><td>p<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)</td><td>L = λ/(μ − λ)、W = 1/(μ − λ)、L<sub>q</sub> = λ²/(μ(μ − λ))、W<sub>q</sub> = λ/(μ(μ − λ))</td></tr>
+    <tr><td>M/M/S/∞</td><td>ρ = λ/(sμ) &lt; 1</td><td>n &lt; s：(λ/μ)<sup>n</sup>/n! · p<sub>0</sub>；n ≥ s：(λ/μ)<sup>n</sup>/(s!s<sup>n−s</sup>) · p<sub>0</sub></td><td>L<sub>q</sub> = (λ/μ)<sup>s</sup>ρ/(s!(1 − ρ)²) · p<sub>0</sub>；L = L<sub>q</sub> + λ/μ</td></tr>
+    <tr><td>M/M/1/K</td><td>不需要</td><td>p<sub>n</sub> = (1 − ρ)ρ<sup>n</sup>/(1 − ρ<sup>K+1</sup>)；ρ = 1 時 1/(K + 1)</td><td>L 見第 7 節；L<sub>q</sub> = L − (1 − p<sub>0</sub>)；λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)</td></tr>
+    <tr><td>M/M/S/K</td><td>不需要</td><td>同 M/M/S/∞ 的 p<sub>n</sub>，只到 n = K</td><td>L = L<sub>q</sub> + 忙碌台數；W = L/λ<sub>eff</sub></td></tr>
+    <tr><td>M/G/1</td><td>ρ = λE[S] &lt; 1</td><td>—（不是 Markov）</td><td>E[W] = λE[S²]/(2(1 − ρ))；L<sub>s</sub> = ρ/(1 − ρ) + ρ²(cv² − 1)/(2(1 − ρ))</td></tr>
+  </table></div>
+  <h3>① 解題步驟</h3>
+  <ol>
+    <li>從題目判斷 Kendall 記號：到達、服務是不是指數分佈？幾個服務台？有沒有容量上限？來源是不是有限？</li>
+    <li>把「平均時間」換成「速率」（取倒數），單位統一（例如都換成每小時）。</li>
+    <li>先檢查穩定條件（容量無限的模型才需要）。</li>
+    <li>算 p<sub>0</sub> → p<sub>n</sub> → L 或 L<sub>q</sub> → 用 Little's Law 和 W = W<sub>q</sub> + 1/μ 求其他。容量有限時用 λ<sub>eff</sub>。</li>
+  </ol>
+  <h3>② 郵局窗口換成固定服務時間（M/D/1）</h3>
+  <p><span class="sup self">自編例子</span>第 5 節的郵局如果每位顧客剛好 1.5 分鐘（cv² = 0），ρ 一樣是 0.75，用 p.63 的公式：</p>
+  <ol>
+    <li>E[N<sub>q</sub>] = (1 + 0)/2 × 0.75²/(1 − 0.75) = 0.5 × 2.25 = <b>1.125 人</b>（M/M/1 是 2.25 人，剛好一半）。</li>
+    <li>E[W] = E[N<sub>q</sub>]/λ = 1.125/30 hr = <b>2.25 min</b>（M/M/1 是 4.5 min）。</li>
+    <li>L<sub>s</sub> = 0.75/0.25 + 0.75²/(2 × 0.25) × (0 − 1) = 3 − 1.125 = <b>1.875 人</b>（M/M/1 是 3 人）。</li>
+  </ol>
+  <p>這就是 p.65「隨機性一定會傷害效能」的意思：平均服務時間相同，服務時間不規則的系統排得比較長。</p>
+
+  <h2 id="glossary">15. 專有名詞對照</h2>
+  <details><summary>展開 34 個名詞</summary><div class="inner"><div class="tbl-wrap"><table>
+    <tr><th>中文</th><th>英文（縮寫）</th><th>解釋</th></tr>
+    <tr><td>排隊理論</td><td>Queuing Theory</td><td>研究等候線的數學</td></tr>
+    <tr><td>佇列</td><td>Queue</td><td>等候服務的顧客（封包）排成的隊伍</td></tr>
+    <tr><td>服務台</td><td>Server</td><td>負責服務顧客的設施，例如窗口、傳送端</td></tr>
+    <tr><td>Kendall 記號</td><td>Kendall's Notation</td><td>A/B/C/D/E：到達分佈／服務分佈／服務台數／系統容量／來源母體</td></tr>
+    <tr><td>指數分佈</td><td>Exponential（M, Markovian）</td><td>無記憶性；到達間隔是指數 = Poisson 到達</td></tr>
+    <tr><td>固定分佈</td><td>Deterministic（D）</td><td>每次時間一樣長</td></tr>
+    <tr><td>Erlang 分佈</td><td>Erlang（E<sub>k</sub>）</td><td>k 個指數分佈相加；k = 1 是指數分佈</td></tr>
+    <tr><td>一般分佈</td><td>General（G）</td><td>任意分佈，只知道平均與變異數</td></tr>
+    <tr><td>超指數分佈</td><td>Hyper exponential（H<sub>k</sub>）</td><td>從 k 個指數分佈中隨機選一個</td></tr>
+    <tr><td>Gamma 分佈</td><td>Gamma Distribution</td><td>Erlang 是它形狀參數為整數的特例</td></tr>
+    <tr><td>無記憶性</td><td>Memoryless Property</td><td>已經過多久不影響還要多久</td></tr>
+    <tr><td>Poisson 過程</td><td>Poisson Process</td><td>到達間隔是指數分佈的到達過程</td></tr>
+    <tr><td>先進先出</td><td>FIFO／FCFS</td><td>先到的先服務</td></tr>
+    <tr><td>獨立同分佈</td><td>IID</td><td>互相獨立、來自同一個分佈</td></tr>
+    <tr><td>穩態</td><td>Steady State</td><td>各狀態機率不再隨時間改變</td></tr>
+    <tr><td>Little 定律</td><td>Little's Law（Little's result）</td><td>N = λT</td></tr>
+    <tr><td>Markov 過程</td><td>Markov Process</td><td>下一個狀態只跟現在有關</td></tr>
+    <tr><td>生死過程</td><td>Birth-Death Process</td><td>狀態只會 +1 或 −1 的 Markov 過程</td></tr>
+    <tr><td>狀態轉移圖</td><td>State Transition Diagram</td><td>圓圈是狀態、箭頭標轉移速率</td></tr>
+    <tr><td>平衡方程式</td><td>Equilibrium State Equations</td><td>每個狀態流出 = 流入</td></tr>
+    <tr><td>數學歸納法</td><td>Mathematical Induction</td><td>用來推出 p<sub>n</sub> 的一般式</td></tr>
+    <tr><td>等比級數</td><td>Geometric Series</td><td>1 + ρ + ρ² + … = 1/(1 − ρ)，ρ &lt; 1</td></tr>
+    <tr><td>有限總和</td><td>Finite Sum</td><td>Σ<sub>0</sub><sup>K</sup>x<sup>n</sup> = (1 − x<sup>K+1</sup>)/(1 − x)</td></tr>
+    <tr><td>商的微分法則</td><td>Quotient Rule</td><td>(f/g)′ = (f′g − fg′)/g²</td></tr>
+    <tr><td>流量強度（使用率）</td><td>Traffic Intensity（ρ）</td><td>M/M/1 是 λ/μ；M/M/S 是 λ/(sμ)</td></tr>
+    <tr><td>平均停留時間</td><td>Dwell／Sojourn Time（W, W<sub>s</sub>, E[T]）</td><td>排隊 + 服務</td></tr>
+    <tr><td>平均等候時間</td><td>Waiting Time（W<sub>q</sub>, E[W]）</td><td>只算排隊</td></tr>
+    <tr><td>平均排隊長度</td><td>Queuing Length（L<sub>q</sub>, E[N<sub>q</sub>]）</td><td>不含正在服務的人</td></tr>
+    <tr><td>有效到達率</td><td>Effective Arrival Rate（λ<sub>eff</sub>）</td><td>λ(1 − p<sub>K</sub>)，真正進入系統的速率</td></tr>
+    <tr><td>呼損率</td><td>Blocking Probability（p<sub>K</sub>）</td><td>系統滿了、新來的被擋掉的機率</td></tr>
+    <tr><td>剩餘服務時間</td><td>Residual Service Time（R）</td><td>服務台上那位還要多久服務完</td></tr>
+    <tr><td>PASTA 性質</td><td>Poisson Arrivals See Time Averages</td><td>Poisson 到達看到的分佈 = 任意時刻的分佈</td></tr>
+    <tr><td>變異係數平方</td><td>Squared Coefficient of Variation（C<sub>v</sub>²）</td><td>V[S]/E[S]²；固定 0、指數 1</td></tr>
+    <tr><td>PK 公式</td><td>Pollaczek–Khinchin Formula</td><td>M/G/1 的平均等候時間與佇列長度</td></tr>
+  </table></div></div></details>
+
+  <h2 id="check">16. 考前自我檢查</h2>
+  <ul class="checklist">
+    <li><details><summary>Kendall 記號 A/B/C/D/E 各代表什麼？M/M/1 省略了哪些？</summary><div class="inner">A 到達間隔分佈、B 服務時間分佈、C 服務台數、D 系統最多顧客數、E 顧客來源母體大小；M/M/1 = M/M/1/∞/∞（p.2）。</div></details></li>
+    <li><details><summary>M、D、E<sub>k</sub>、G、H<sub>k</sub> 分別是什麼分佈？</summary><div class="inner">指數（Markovian）、固定（Deterministic）、Erlang（k 是外型參數）、一般分佈、參數 k 的超指數（p.4–5）。</div></details></li>
+    <li><details><summary>Erlang 分佈和指數分佈的關係？</summary><div class="inner">k 個獨立、平均 1/λ 的指數分佈相加；k = 1 就是指數分佈；是 Gamma 分佈的特例（p.6）。</div></details></li>
+    <li><details><summary>寫出 Little's Law，並說明三個參數</summary><div class="inner">N = λT；λ 穩態平均到達率、N 系統平均顧客數、T 每人平均停留時間；要在穩定的穩態下（p.8）。</div></details></li>
+    <li><details><summary>什麼是 Markov 過程？生死過程有什麼限制？</summary><div class="inner">下一個狀態只跟現在的狀態有關；生死過程只能轉移到相鄰的兩個狀態（birth → n + 1、death → n − 1）（p.9–10）。</div></details></li>
+    <li><details><summary>寫出生死過程狀態 0 與狀態 n 的平衡方程式，以及 p<sub>n</sub> 的一般式</summary><div class="inner">μ<sub>1</sub>p<sub>1</sub> = λ<sub>0</sub>p<sub>0</sub>；λ<sub>n−1</sub>p<sub>n−1</sub> + μ<sub>n+1</sub>p<sub>n+1</sub> = (λ<sub>n</sub> + μ<sub>n</sub>)p<sub>n</sub>；p<sub>n</sub> = p<sub>0</sub>∏<sub>i=0</sub><sup>n−1</sup>λ<sub>i</sub>/μ<sub>i+1</sub>，p<sub>0</sub> 由總和 = 1 求得（p.11–13）。</div></details></li>
+    <li><details><summary>推導 M/M/1 的 p<sub>n</sub>，並說明穩態條件</summary><div class="inner">P(i) = ρP(i − 1) → P(i) = ρ<sup>i</sup>P(0)；總和 = 1 用等比級數得 P(0) = 1 − ρ，p<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)；需要 ρ = λ/μ &lt; 1，否則佇列無限長（p.16–19）。</div></details></li>
+    <li><details><summary>推導 M/M/1 的 L、W、W<sub>q</sub>、L<sub>q</sub></summary><div class="inner">L = Σnρ<sup>n</sup>(1 − ρ) = ρ/(1 − ρ) = λ/(μ − λ)；W = L/λ = 1/(μ − λ)；W<sub>q</sub> = W − 1/μ = λ/(μ(μ − λ))；L<sub>q</sub> = λW<sub>q</sub> = λ²/(μ(μ − λ))（p.21–22）。</div></details></li>
+    <li><details><summary>郵局例題：λ = 30/hr、平均服務 1.5 min，求 L、L<sub>q</sub>、W、W<sub>q</sub> 與 5 人以上的機率</summary><div class="inner">μ = 40/hr、ρ = 0.75；L = 3、L<sub>q</sub> = 2.25、W = 6 min、W<sub>q</sub> = 4.5 min；P(N ≥ 5) = 1 − 0.763 = 0.237（p.24–26）。</div></details></li>
+    <li><details><summary>M/M/S/∞ 的 μ<sub>n</sub> 是什麼？穩定條件？</summary><div class="inner">μ<sub>n</sub> = nμ（n &lt; s）、sμ（n ≥ s）；ρ = λ/(sμ) &lt; 1（p.27、p.30）。</div></details></li>
+    <li><details><summary>寫出 M/M/S/∞ 的 L<sub>q</sub>，並說明怎麼求 L、W、W<sub>q</sub></summary><div class="inner">L<sub>q</sub> = (λ/μ)<sup>s</sup>ρ/(s!(1 − ρ)²) · p<sub>0</sub>；W<sub>q</sub> = L<sub>q</sub>/λ、W = W<sub>q</sub> + 1/μ、L = L<sub>q</sub> + λ/μ（p.32–33）。</div></details></li>
+    <li><details><summary>M/M/1/K 的 p<sub>n</sub>？為什麼不需要 ρ &lt; 1？</summary><div class="inner">p<sub>n</sub> = (1 − ρ)ρ<sup>n</sup>/(1 − ρ<sup>K+1</sup>)（ρ ≠ 1）、1/(K + 1)（ρ = 1）；只有 K + 1 個狀態，總和是有限總和，一定收斂（p.35–36）。</div></details></li>
+    <li><details><summary>什麼是有效到達率？為什麼容量有限時要用它？</summary><div class="inner">λ<sub>eff</sub> = λ(1 − p<sub>K</sub>)，真正進入系統的速率；被擋掉的人沒在系統裡待過，Little 公式要用 W = L/λ<sub>eff</sub>、W<sub>q</sub> = L<sub>q</sub>/λ<sub>eff</sub>（p.40、p.43）。</div></details></li>
+    <li><details><summary>M/M/S/K 的 L 和 L<sub>q</sub> 有什麼關係？</summary><div class="inner">L = L<sub>q</sub> + Σ<sub>n=0</sub><sup>s−1</sup>np<sub>n</sub> + s(1 − Σ<sub>n=0</sub><sup>s−1</sup>p<sub>n</sub>)，後兩項是平均忙碌的服務台數（p.43）。</div></details></li>
+    <li><details><summary>保養廠例題（s = 2、K = 5、λ = 2、μ = 1.5）的 p<sub>0</sub>、λ<sub>eff</sub>、損失營業額、L<sub>q</sub>、W？</summary><div class="inner">p<sub>0</sub> = 0.2236、p<sub>5</sub> = 0.0589；λ<sub>eff</sub> = 1.8822/hr；損失 $1350 × 10 × 0.1178 = $1590.3；L<sub>q</sub> = 0.4858；W<sub>q</sub> = 15.49 min、W = 55.49 min（p.45–49）。</div></details></li>
+    <li><details><summary>工人看管機器的例題答案與判斷條件？</summary><div class="inner">M/M/1 有限來源，λ = 1/2、μ = 5、ρ = 1/10；要 L<sub>s</sub> ≤ 0.125k；k = 4 時 0.467 ≤ 0.5 可以、k = 5 時 0.640 &gt; 0.625 不行 → 最多 4 台（p.51）。</div></details></li>
+    <li><details><summary>戲院例題的模型與 P<sub>0</sub>？呼損率為什麼約 0？</summary><div class="inner">M/M/3/30，μ = 12、ρ = 1/6、λ/μ = 1/2；P<sub>0</sub> = 1/1.65 = 0.61；ρ 很小，排到 30 人的機率 (½)<sup>30</sup>/(3!·3<sup>27</sup>) × 0.61 ≈ 0（p.53）。</div></details></li>
+    <li><details><summary>M/G/1 的 N(t) 為什麼不是 Markov 過程？</summary><div class="inner">服務時間不是指數分佈，離開的機率跟正在服務的人已服務多久有關，這個資訊不在 N(t) 裡；只有指數分佈有無記憶性（p.55、p.57）。</div></details></li>
+    <li><details><summary>推導 PK 平均等候時間公式</summary><div class="inner">E[W] = E[N<sub>q</sub>]E[S] + E[R]；PASTA + Little：E[N<sub>q</sub>] = λE[W] → E[W] = E[R]/(1 − ρ)；鋸齒圖面積 E[R] = λE[S²]/2 → E[W] = λE[S²]/(2(1 − ρ))（p.58–61）。</div></details></li>
+    <li><details><summary>C<sub>v</sub>² 是什麼？E[S²] 怎麼用它表示？</summary><div class="inner">C<sub>v</sub>² = V[S]/E[S]²；E[S²] = V[S] + E[S]² = (1 + C<sub>v</sub>²)E[S]²；固定服務 0、指數服務 1（p.56、p.62）。</div></details></li>
+    <li><details><summary>寫出 PK formula 的 L<sub>s</sub>，並說明 cv² 的影響</summary><div class="inner">L<sub>s</sub> = ρ/(1 − ρ) + ρ²(cv² − 1)/(2(1 − ρ))；cv² = 1 時就是 M/M/1；隨機性越大（cv² 越大）佇列越長，隨機性一定會傷害效能（p.65）。</div></details></li>
+  </ul>
+</main>
+<aside class="toc"></aside>
+</div>
+<script src="assets/js/ch6.js"></script>
+<script src="assets/js/terms-ch6.js"></script>
+<script src="assets/js/terms.js"></script>
+</body>
+</html>

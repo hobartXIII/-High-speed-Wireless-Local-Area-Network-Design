@@ -12,6 +12,7 @@
     { href: 'ch3-80211e-qos.html', label: '3. 802.11e QoS' },
     { href: 'ch4-random-access.html', label: '4. 隨機存取分析' },
     { href: 'ch5-80211ax.html', label: '5. 802.11ax（Wi-Fi 6）' },
+    { href: 'ch6-queueing.html', label: '6. 排隊模型' },
     { href: 'hw1-ns3.html', label: 'HW1. ns-3 使用說明' },
     { href: 'past-exam.html', label: '考古題' },
     { href: 'midterm-practice.html', label: '期中練習' },

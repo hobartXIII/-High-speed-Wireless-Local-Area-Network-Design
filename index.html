@@ -126,6 +126,11 @@
       <p>HEW 的目標與 11ac 的瓶頸、1024-QAM、長 OFDM 符元與循環字首、OFDMA 與 RU、DL/UL OFDMA 與 Trigger Frame、UORA、MU-MIMO、BSS Color、Spatial Reuse、TWT、20 MHz-only、6 GHz、DCM、Wi-Fi 7。</p>
       <div class="anims">▶ 符元與 GI 效率・RU 切法・DL/UL OFDMA 時序・UORA 倒數・SR 判斷・TWT 動畫</div>
     </a>
+    <a class="card" href="ch6-queueing.html">
+      <span class="num">CH 6</span><h3>🧮 排隊模型（Queueing Model）</h3>
+      <p>Kendall 記號、Erlang 分佈、Little's Law、Markov 與生死過程、M/M/1、M/M/S/∞、M/M/1/K、M/M/S/K 與有效到達率、M/G/1 與 Pollaczek–Khinchin 公式，附郵局、保養廠、看管機器、戲院例題。</p>
+      <div class="anims">▶ 狀態轉移圖・M/M/1 模擬與 Little's Law・M/M/S/K 計算器・剩餘服務時間鋸齒圖・PK 公式曲線</div>
+    </a>
   </div>
 
   <h2 id="homework">作業</h2>
@@ -212,7 +217,7 @@
 (function () {
   const { S, svgRoot, arrowDefs } = WL;
   const host = document.getElementById('course-map');
-  const svg = svgRoot(host, 720, 310, '課程地圖');
+  const svg = svgRoot(host, 720, 340, '課程地圖');
   const ar = arrowDefs(svg);
   const nodes = [
     { x: 20, y: 120, w: 130, t: 'LAN 概論', s: 'CH 0', on: true, href: 'ch0-lan.html' },
@@ -227,6 +232,7 @@
     { x: 570, y: 268, w: 140, t: '802.16 WiMAX', s: 'WMAN' },
     { x: 370, y: 222, w: 160, t: 'WEP 與訊框格式', s: 'CH 2-3', on: true, href: 'ch2-3-80211-frame.html' },
     { x: 190, y: 222, w: 140, t: '隨機存取分析', s: 'CH 4', on: true, href: 'ch4-random-access.html' },
+    { x: 370, y: 286, w: 160, t: '排隊模型', s: 'CH 6 Queueing', on: true, href: 'ch6-queueing.html' },
   ];
   const H = 48;
   const link = (a, b) => {
@@ -235,7 +241,7 @@
     const mx = (x1 + x2) / 2;
     S('path', { d: `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2 - 2} ${y2}`, stroke: 'var(--muted)', fill: 'none', 'stroke-width': 1.5, 'marker-end': ar('muted') }, svg);
   };
-  [[0, 1], [1, 2], [1, 3], [1, 10], [2, 4], [2, 6], [2, 7], [3, 4], [3, 5], [3, 8], [3, 9], [10, 6], [0, 11]].forEach(p => link(p[0], p[1]));
+  [[0, 1], [1, 2], [1, 3], [1, 10], [2, 4], [2, 6], [2, 7], [3, 4], [3, 5], [3, 8], [3, 9], [10, 6], [0, 11], [11, 12]].forEach(p => link(p[0], p[1]));
   nodes.forEach((n, i) => {
     const h = n.on ? H : 36;
     const g = S(n.href ? 'a' : 'g', n.href ? { href: n.href } : {}, svg);
