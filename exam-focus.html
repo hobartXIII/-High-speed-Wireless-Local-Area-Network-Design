@@ -391,17 +391,17 @@ sequenceDiagram
   participant R as 接收端
   participant RN as 接收端的鄰居（對傳送端隱藏）
   S->>R: RTS（Duration = CTS＋Data＋ACK＋3 SIFS）
-  S-->>SN: 聽到 RTS，設 NAV
+  Note over SN,S: 同一個 RTS 也被鄰居收到 → NAV = CTS＋Data＋ACK＋3 SIFS
   Note over R: 等 SIFS
   R->>S: CTS（Duration = Data＋ACK＋2 SIFS）
-  R-->>RN: 聽到 CTS，設 NAV
+  Note over R,RN: 同一個 CTS 也被鄰居收到 → NAV = Data＋ACK＋2 SIFS
   Note over S: 等 SIFS
   S->>R: Data
   Note over R: 等 SIFS
   R->>S: ACK
   Note over SN,RN: NAV 到期，重新競爭（DIFS＋退避）
     </div></div>
-    <div class="caption">依講義 2-4 p.24–26 整理。RTS 傳到傳送端周圍、CTS 傳到接收端周圍，所以兩個都要帶 Duration。碰撞時只損失短的 RTS。</div>
+    <div class="caption">依講義 2-4 p.24–26 整理。RTS 傳到傳送端周圍、CTS 傳到接收端周圍，所以兩個都要帶 Duration。碰撞時只損失短的 RTS。<br>RTS、CTS 各只送一次，是無線廣播，收件人和鄰居同時收到。兩邊鄰居設 NAV 的起點不同：接收端的鄰居晚了「SIFS＋CTS」才聽到 CTS，CTS 的 Duration 也正好少這一段，所以兩邊的 NAV 都在 <b>ACK 結束時同時到期</b>。</div>
   </div>
 
   <h3 class="t">為什麼只靠實體載波偵測不夠（A9）</h3>
