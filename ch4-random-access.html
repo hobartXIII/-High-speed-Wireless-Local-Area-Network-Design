@@ -66,6 +66,13 @@ flowchart TB
     </div></div>
     <div class="caption">依講義第 1 頁重繪。本章主角是左邊的 Random access。</div>
   </div>
+  <div class="callout tip"><b>白話比喻</b>：把通道想成一間教室，站台是想發言的同學，同一時間只能有一個人講，兩個人同時開口就誰都聽不清楚（碰撞）。
+    <ul>
+      <li><b>Random access（隨機存取）</b>：想講就講，撞了就各自隨便等一下再講。不用主持人，但人多時常常撞。</li>
+      <li><b>Controlled access（受控存取）</b>：有規則決定誰能講。Reservation 是先登記再輪到你；Polling 是主持人一個一個點名問「你有話要說嗎」；Token passing 是傳一支麥克風，拿到的人才能講。不會撞，但要花時間在登記、點名、傳麥克風上。</li>
+      <li><b>Channelization（通道化）</b>：直接把教室切開。FDMA 是分頻（每人用不同的音高講）、TDMA 是分時（每人輪流講固定的幾秒）、CDMA 是分碼（每人用不同語言講，聽的人只挑自己懂的語言）。不會撞，但沒話講的人也佔著自己那一份。</li>
+    </ul>
+  </div>
   <ul>
     <li><b>通道共享技術</b>（p.31）：分成 <b>Static Channelization</b>（固定切頻道）與 <b>Dynamic Medium Access Control</b>；後者再分 <b>Scheduling</b>（排程）與 <b>Random Access</b>（隨機存取）。</li>
     <li><b>另一種分類</b>（p.32）
@@ -104,12 +111,12 @@ flowchart TB
 
   <h2 id="aloha">3. ALOHA 協定（p.2–6）<span class="en">（ALOHA Protocol）</span></h2>
   <ul>
-    <li><b>起源</b>（p.2）：1970 年代由 <b>University of Hawaii</b> 開發。</li>
-    <li><b>基本想法</b>：<b>使用者有資料就送</b>（transmit whenever they have data to be sent）。</li>
-    <li>兩個以上使用者<b>同時</b>送出封包時發生<b>碰撞</b>，封包毀損。</li>
-    <li><b>碰撞後</b>（p.3）：傳送端<b>等一段隨機時間</b>再重送。等待時間<b>一定要隨機</b>，否則相同的封包會再撞一次。</li>
-    <li><b>碰撞機制</b>（p.4）：Node 1 的封包單獨送出，成功；Node 2、Node 3 的封包時間重疊而碰撞，兩者各自等待隨機時間後重送（3 先、2 後），就不再撞。</li>
-    <li><b>封包長度一致</b>（p.5）：圖中 A–E 五個使用者的封包長度都相同，因為<b>封包大小一致時 ALOHA 的吞吐量最大</b>。</li>
+    <li><b>起源</b>（p.2）：1970 年代由 <b>University of Hawaii</b>（夏威夷大學）開發。夏威夷是好幾個島，各島的終端機要用無線電連到主機，大家共用同一個頻率，所以需要一套「怎麼共用」的規則，這就是最早的隨機存取協定。</li>
+    <li><b>基本想法</b>：<b>使用者有資料就送</b>（transmit whenever they have data to be sent）。送之前<b>不先聽</b>通道有沒有人在用，也沒有人協調。好處是規則超簡單；壞處是很容易和別人撞在一起。</li>
+    <li><b>碰撞</b>：兩個以上使用者的封包在時間上<b>有重疊</b>（哪怕只重疊一點點），接收端收到的是兩個訊號疊在一起的雜訊，兩個封包都壞掉，都要重送。</li>
+    <li><b>碰撞後</b>（p.3）：傳送端<b>等一段隨機時間</b>再重送。為什麼<b>一定要隨機</b>？假設 A、B 撞了，兩人都固定等 5 ms 再送，那 5 ms 後兩人又同時送，再撞一次，而且會永遠撞下去。各自抽一個隨機數，等的時間不一樣，就有機會錯開。</li>
+    <li><b>碰撞機制</b>（p.4）：Node 1 的封包單獨送出，沒人和它重疊，成功；Node 2、Node 3 的封包時間重疊而碰撞，兩者各自等待隨機時間後重送（3 先、2 後），錯開了就不再撞。</li>
+    <li><b>封包長度一致</b>（p.5）：圖中 A–E 五個使用者的封包長度都相同，因為<b>封包大小一致時 ALOHA 的吞吐量最大</b>。<span class="sup">補充</span>直覺：一個特別長的封包佔通道很久，別人在這段期間開始送就會撞到它，長封包等於把「會撞的時間」拉長；大家一樣長，後面算吞吐量時也才能用「一個封包時間」當單位。</li>
   </ul>
   <div class="figure">
     <div class="fig-title">ALOHA 的傳送流程（講義 p.6） <span class="tag static">圖解</span></div>
@@ -129,6 +136,31 @@ flowchart TB
     </div></div>
     <div class="caption">依講義第 6 頁重繪。K：嘗試次數；T<sub>p</sub>：最大傳播時間；T<sub>fr</sub>：送一個訊框的平均時間；T<sub>B</sub>：退避時間；K<sub>max</sub> 通常是 15。老師在「Wait time-out time」旁註記 <b>Similar SIFS</b>：送完後等 ACK 的這段，類似 802.11 送完 DATA 隔 SIFS 等 ACK。</div>
   </div>
+  <p><b>流程圖白話版</b>：送出去 → 等一下看有沒有收到 ACK（收方回傳的「我收到了」）→ 有就成功；沒有就當作撞了，嘗試次數 K 加 1，K 太大就放棄，不然抽一個隨機數 R，等 R 個單位時間再送一次。</p>
+
+  <h3>公式 ①：Time-out = 2 × T<sub>p</sub></h3>
+  <ul>
+    <li><b>符號</b>：T<sub>p</sub>（propagation time，傳播時間）＝訊號從網路一端跑到最遠另一端要多久。</li>
+    <li><b>為什麼是 2 倍</b>：送完最後一個 bit 後，這個 bit 最多要 T<sub>p</sub> 才到收方；收方回的 ACK 也最多要 T<sub>p</sub> 才回來。一去一回 = 2T<sub>p</sub>。等超過這個時間還沒收到 ACK，就可以斷定出事了。</li>
+    <li><span class="sup self">自編例子</span>兩站最遠相距 3 km，電波速度約 3 × 10<sup>8</sup> m/s：T<sub>p</sub> = 3000 ⁄ (3 × 10<sup>8</sup>) = 10 μs，Time-out = 2 × 10 = <b>20 μs</b>。</li>
+  </ul>
+
+  <h3>公式 ②：R ∈ [0, 2<sup>K</sup> − 1]，T<sub>B</sub> = R × T<sub>p</sub>（或 R × T<sub>fr</sub>）</h3>
+  <ul>
+    <li><b>符號</b>：K＝已經失敗幾次；R＝隨機抽的整數；T<sub>B</sub>（backoff time，退避時間）＝重送前要等多久。</li>
+    <li><b>白話</b>：失敗越多次，抽籤的範圍越大，而且是<b>每失敗一次範圍就加倍</b>（2 的 K 次方），叫二元指數退避（binary exponential backoff）。撞越多次代表搶的人越多，就把大家散得越開。</li>
+    <li><span class="sup self">自編例子</span>T<sub>p</sub> = 10 μs：
+      <div class="tbl-wrap"><table>
+        <tr><th>第幾次失敗 K</th><th>R 的範圍</th><th>可選幾個值</th><th>T<sub>B</sub> 範圍</th><th>兩個撞過的站又抽到同一個 R 的機率</th></tr>
+        <tr><td>1</td><td>0–1</td><td>2</td><td>0–10 μs</td><td>1 ⁄ 2 = 50%</td></tr>
+        <tr><td>2</td><td>0–3</td><td>4</td><td>0–30 μs</td><td>1 ⁄ 4 = 25%</td></tr>
+        <tr><td>3</td><td>0–7</td><td>8</td><td>0–70 μs</td><td>1 ⁄ 8 = 12.5%</td></tr>
+        <tr><td>15（K<sub>max</sub>）</td><td>0–32767</td><td>32768</td><td>0–327.67 ms</td><td>約 0.003%</td></tr>
+      </table></div>
+      例：K = 2 時抽到 R = 3，T<sub>B</sub> = 3 × 10 = 30 μs。最後一欄：A 抽哪個都行，B 要剛好抽到同一個，機率是 1 ⁄ （可選個數），所以範圍每加倍，再撞的機率就減半。
+    </li>
+  </ul>
+
   <div class="figure" id="fig-aloha-wrap">
     <div class="fig-title">ALOHA 與 Slotted ALOHA 模擬器 <span class="tag">互動</span></div>
     <div class="fig-body"><div id="fig-aloha"></div><div class="readout" id="aloha-out"></div></div>
@@ -142,42 +174,75 @@ flowchart TB
 
   <h2 id="tput">4. 吞吐量的定義與假設（p.7–8、p.12）<span class="en">（Throughput）</span></h2>
   <ul>
-    <li><b>Throughput</b>（p.7）：<b>每個封包傳輸時間內，成功</b>通過通道送出的封包數。問題：ALOHA 通道的吞吐量是多少？</li>
-    <li><b>假設</b>（p.8）
+    <li><b>Throughput（吞吐量）</b>（p.7）：<b>每個封包傳輸時間內，成功</b>通過通道送出的封包數。講義要回答的問題是：ALOHA 通道的吞吐量是多少？</li>
+    <li><b>為什麼用「每個封包時間」當單位</b>：一個封包要佔通道一整個封包時間，所以一個封包時間內<b>最多</b>只能成功送 1 個。用這個單位，吞吐量就直接等於「通道有多少比例的時間在成功傳送」，0.2 就是 20%。<span class="sup self">自編例子</span>一個封包送 1 ms，S = 0.2 表示平均每 1 ms 成功 0.2 個，也就是每秒成功 200 個封包，通道 20% 的時間在做有用的事。</li>
+    <li><b>假設</b>（p.8）：為了能用數學算，先把情況簡化：
       <ul>
-        <li>使用者數量<b>無限多</b>（Infinite population of users）。</li>
-        <li>新訊框依 <b>Poisson 分佈</b>產生，平均每個封包時間 <b>S</b> 個（相當於 λ）。<span class="sup">補充</span>λ：平均到達速率。</li>
-        <li>一個封包時間內產生 k 個封包的機率：<b>Pr[k] = S<sup>k</sup>e<sup>−S</sup> ⁄ k!</b>（一般寫法 P(X = k) = e<sup>−λ</sup>λ<sup>k</sup> ⁄ k!）。</li>
+        <li>使用者數量<b>無限多</b>（Infinite population of users）。意思是：每個人都很少送，但人非常多，所以某一個人送不送不會影響整體的到達速率。</li>
+        <li>新訊框依 <b>Poisson 分佈</b>產生，平均每個封包時間 <b>S</b> 個（相當於 λ，平均到達速率）。</li>
+        <li>一個封包時間內產生 k 個新封包的機率：<b>Pr[k] = S<sup>k</sup>e<sup>−S</sup> ⁄ k!</b>（一般寫法 P(X = k) = e<sup>−λ</sup>λ<sup>k</sup> ⁄ k!，公式的每一項在下一節展開）。</li>
       </ul>
     </li>
     <li><b>對 S 的觀察</b>（p.12）
       <ul>
-        <li>S &gt; 1：產生封包的速度比通道能處理的還快。</li>
-        <li>所以預期 <b>0 &lt; S &lt; 1</b>。</li>
-        <li>如果通道處理得了所有封包，那麼 S 就是吞吐量（新封包進來多少，就成功送出多少）。</li>
+        <li>S &gt; 1：新封包產生得比通道最快能送的還快（每個封包時間進來超過 1 個，最多卻只能送 1 個），佇列會無限變長，一定處理不完。</li>
+        <li>所以有意義的範圍是 <b>0 &lt; S &lt; 1</b>。</li>
+        <li>如果系統穩定、通道處理得了所有封包，那麼「進來多少新封包，最後就成功送出多少」，新封包的產生速率 S 就等於吞吐量。這就是為什麼同一個字母 S 同時代表「新封包速率」和「吞吐量」。</li>
       </ul>
     </li>
   </ul>
 
   <h2 id="poisson">5. Poisson 分佈與 Poisson 過程（p.9–11）<span class="en">（Poisson Process）</span></h2>
   <ul>
-    <li><b>Poisson 分佈的現象</b>（p.9）：每小時到服務台的人數、每天家中電話的通數、每頁的錯字數、某路段的車禍數……共同特徵：<b>在某時間區段內，平均會發生若干次「事件」</b>，但有時多、有時少，所以發生的次數是隨機變數，對應的機率函數叫 Poisson 分佈。</li>
-    <li><b>Poisson 過程的三個特性</b>：
+    <li><b>Poisson 分佈的現象</b>（p.9）：每小時到服務台的人數、每天家中電話的通數、每頁的錯字數、某路段的車禍數……共同特徵：<b>在某時間區段內，平均會發生若干次「事件」</b>，但有時多、有時少，所以發生的次數是隨機變數，對應的機率函數叫 Poisson 分佈。套到網路上：「事件」＝一個封包到達。</li>
+    <li><b>Poisson 過程的三個特性</b>（白話＋數字）：
       <ol>
-        <li>在一個很短的時間區間 Δt 內，發生一次事件的機率與 Δt 成正比：<b>λΔt</b>。</li>
-        <li>在很短的時間內發生兩次以上的機率可以忽略。</li>
-        <li>在不重疊的時間段裡，事件各自發生的次數是<b>獨立</b>的。</li>
+        <li>在一個很短的時間區間 Δt 內，發生一次事件的機率與 Δt 成正比：<b>λΔt</b>。λ 是平均速率（每單位時間幾次）。<span class="sup self">自編例子</span>λ = 2 個／秒，Δt = 0.001 秒：這 1 ms 內來一個封包的機率 = 2 × 0.001 = 0.002。</li>
+        <li>在很短的時間內發生兩次以上的機率可以忽略。<span class="sup self">自編例子</span>同上，兩個都擠在這 1 ms 的機率大約是 0.002<sup>2</sup> ⁄ 2 = 0.000002，比 0.002 小一千倍，當成 0。</li>
+        <li>在不重疊的時間段裡，事件各自發生的次數是<b>獨立</b>的：前一秒來了很多封包，不會影響下一秒來幾個。</li>
       </ol>
     </li>
-    <li><b>推導</b>（p.10）：P(k, T) 表示長度 T 的時間區間內發生 k 次事件的機率（T 是區間長度，不是絕對時間）。
+    <li><b>λ 和 λT 的差別</b>：λ 是<b>速率</b>（每秒幾個），λT 是長度 T 的區間內<b>平均有幾個</b>。λ = 2 個／秒、T = 3 秒，平均有 λT = 6 個。後面 ALOHA 的 G、2G 都是「λT」這種「區間內平均個數」。</li>
+  </ul>
+
+  <h3>公式 ③：P(k, T) = (λT)<sup>k</sup>e<sup>−λT</sup> ⁄ k!（推導，p.10）</h3>
+  <p>P(k, T) 表示長度 T 的時間區間內剛好發生 k 次事件的機率（T 是區間長度，不是絕對時間）。推導的想法：把 T 切成很多很小的段，每段像擲一次很不公平的硬幣，最後讓段數無限多。</p>
+  <ol>
+    <li><b>每一小段</b>：由特性 (1)(2)，長度 Δt 的小段裡「來 1 個」的機率 λΔt，「來 2 個以上」= 0，所以每段只有兩種結果：來 1 個（機率 λΔt）或沒來（機率 1 − λΔt）。</li>
+    <li><b>切成 N 段</b>（T = NΔt）：由特性 (3) 各段獨立，像擲 N 次硬幣、問正面剛好 k 次，就是<b>二項分佈</b>（N 次獨立嘗試中成功 k 次的機率分佈）：<br>P(k, T) ≈ C<sup>N</sup><sub>k</sub>(λΔt)<sup>k</sup>(1 − λΔt)<sup>N−k</sup>。<br>三項的意思：C<sup>N</sup><sub>k</sub> 是「N 段裡挑哪 k 段來封包」的挑法數；(λΔt)<sup>k</sup> 是那 k 段都來；(1 − λΔt)<sup>N−k</sup> 是其他段都沒來。</li>
+    <li><b>代入 Δt = T ⁄ N</b>，把 C<sup>N</sup><sub>k</sub> = N(N−1)…(N−k+1) ⁄ k! 拆開重新分組：<br>= [(λT)<sup>k</sup> ⁄ k!] × [N(N−1)…(N−k+1) ⁄ N<sup>k</sup>] × [(1 − λT⁄N)<sup>N</sup> ⁄ (1 − λT⁄N)<sup>k</sup>]。</li>
+    <li><b>讓 N → ∞</b>（切到無限細），k 固定：
+      <ul>
+        <li>中間那項：分子 k 個數 N、N−1、…，N 很大時每個都 ≈ N，所以 ≈ N<sup>k</sup> ⁄ N<sup>k</sup> = 1。</li>
+        <li>分母 (1 − λT⁄N)<sup>k</sup>：λT⁄N → 0，所以 → 1<sup>k</sup> = 1。</li>
+        <li>分子 (1 − λT⁄N)<sup>N</sup>：用微積分的極限 (1 + α⁄N)<sup>N</sup> → e<sup>α</sup>，這裡 α = −λT，所以 → e<sup>−λT</sup>。</li>
+      </ul>
+    </li>
+    <li>剩下 <b>P(k, T) = (λT)<sup>k</sup>e<sup>−λT</sup> ⁄ k!</b>。</li>
+  </ol>
+  <p><span class="sup self">自編例子</span>看「切越細越接近」的過程：λT = 2（區間內平均 2 個）。</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>切法</th><th>每段機率 p = λT ⁄ N</th><th>k = 0</th><th>k = 1</th><th>k = 2</th></tr>
+    <tr><td>二項，N = 4</td><td>0.5</td><td>0.0625</td><td>0.2500</td><td>0.3750</td></tr>
+    <tr><td>二項，N = 10</td><td>0.2</td><td>0.1074</td><td>0.2684</td><td>0.3020</td></tr>
+    <tr><td>二項，N = 100</td><td>0.02</td><td>0.1326</td><td>0.2707</td><td>0.2734</td></tr>
+    <tr><td><b>Poisson（N → ∞）</b></td><td>—</td><td><b>0.1353</b></td><td><b>0.2707</b></td><td><b>0.2707</b></td></tr>
+  </table></div>
+  <p>Poisson 那列的算法：k = 0：2<sup>0</sup>e<sup>−2</sup> ⁄ 0! = e<sup>−2</sup> = 0.1353；k = 1：2 × 0.1353 ⁄ 1 = 0.2707；k = 2：4 × 0.1353 ⁄ 2 = 0.2707。N 從 4 到 100，數字一路靠向 Poisson，就是下方互動圖拉大 N 時看到的現象。</p>
+
+  <h3>公式 ④：Pr[k] = G<sup>k</sup>e<sup>−G</sup> ⁄ k!（套到一個封包時間）</h3>
+  <ul>
+    <li>把時間單位定成「一個封包時間」（T = 1），平均個數 λT 就寫成 G（或上一節的 S），公式 ③ 變成 Pr[k] = G<sup>k</sup>e<sup>−G</sup> ⁄ k!。</li>
+    <li><b>每一項的意思</b>：G<sup>k</sup>：平均越多，來很多個的機會越大；e<sup>−G</sup>：= Pr[0]，「一個都沒來」的機率；k!：把 k 個封包到達的先後順序除掉（順序不同算同一種結果）。</li>
+    <li><span class="sup self">自編例子</span>G = 0.5（每個封包時間平均 0.5 個）：
       <ol>
-        <li>由 (1)(2)：P(1, Δt) = λΔt，P(k, Δt) = 0（k ≥ 2）。</li>
-        <li>把 T 切成 N 個短區間（T = NΔt），由 (3) 各區間獨立，所以是<b>二項分佈</b>：P(k, T) ≈ C<sup>N</sup><sub>k</sub>(λΔt)<sup>k</sup>(1 − λΔt)<sup>N−k</sup>。<span class="sup">補充</span>二項分佈：N 次獨立嘗試中成功 k 次的機率分佈。</li>
-        <li>代入 Δt = T ⁄ N 整理：= [(λT)<sup>k</sup> ⁄ k!] × [N(N−1)…(N−k+1) ⁄ N<sup>k</sup>] × [(1 − λT⁄N)<sup>N</sup> ⁄ (1 − λT⁄N)<sup>k</sup>]。</li>
-        <li>固定 k，令 N → ∞：中間那項 → 1（N − k ≈ N）、分母 (1 − λT⁄N)<sup>k</sup> → 1、分子用 (1 + α⁄N)<sup>N</sup> → e<sup>α</sup>（α = −λT）。</li>
-        <li>得到 <b>P(k, T) = (λT)<sup>k</sup>e<sup>−λT</sup> ⁄ k!</b>。</li>
+        <li>Pr[0] = e<sup>−0.5</sup> = <b>0.6065</b>（約六成的封包時間一個都沒有）。</li>
+        <li>Pr[1] = 0.5 × 0.6065 ⁄ 1 = <b>0.3033</b>。</li>
+        <li>Pr[2] = 0.25 × 0.6065 ⁄ 2 = <b>0.0758</b>。</li>
+        <li>兩個以上：1 − 0.6065 − 0.3033 = <b>0.0902</b>。</li>
       </ol>
     </li>
+    <li><span class="sup self">自編例子</span>λ = 4 取自講義 p.11 的圖：Pr[0] = e<sup>−4</sup> = 0.0183；Pr[3] = 64 × 0.0183 ⁄ 6 = 0.195；Pr[4] = 256 × 0.0183 ⁄ 24 = 0.195，和 p.11 圖上紫色峰值（約 0.20）一致，而且 k = 3、4 兩點一樣高。</li>
     <li><b>圖形</b>（p.11）：λ = 1、4、10 的 P(X = k)。λ 越大，峰值越往右移、越矮越寬；峰值大約在 k ≈ λ。</li>
   </ul>
   <div class="figure" id="fig-pois-wrap">
@@ -192,33 +257,62 @@ flowchart TB
 
   <h2 id="gs">6. 提供負載 G 與 S = G·P<sub>0</sub>（p.13–14）<span class="en">（Packet Retransmission、Relation between G and S）</span></h2>
   <ul>
-    <li><b>重送</b>（p.13）：站台除了產生新封包，也會重送之前碰撞的封包。</li>
+    <li><b>重送</b>（p.13）：站台除了產生新封包，也會重送之前碰撞的封包。所以通道上實際出現的封包比新封包多。</li>
     <li>假設<b>新 + 重送</b>的封包合起來也是 <b>Poisson，平均每個封包時間 G 個</b>：<b>Pr[k] = G<sup>k</sup>e<sup>−G</sup> ⁄ k!</b>。</li>
-    <li><b>G 叫做 offered load（提供負載）</b>。</li>
+    <li><b>G 叫做 offered load（提供負載）</b>：大家「丟給」通道的總嘗試量，不管會不會成功。</li>
     <li><b>G 與 S 的關係</b>（p.14）
       <ul>
-        <li>顯然 <b>G ≥ S</b>（嘗試數一定不少於成功數）。</li>
-        <li>低負載、碰撞少：<b>G ≈ S</b>。</li>
-        <li>高負載、碰撞多：<b>G &gt; S</b>。</li>
+        <li>顯然 <b>G ≥ S</b>：嘗試的次數一定不少於成功的次數。</li>
+        <li>低負載、碰撞少：幾乎每次嘗試都成功，重送很少，<b>G ≈ S</b>。</li>
+        <li>高負載、碰撞多：很多嘗試失敗要重送，嘗試數膨脹，<b>G &gt; S</b>。</li>
         <li>任何負載下：<b>S = G·P<sub>0</sub></b>，P<sub>0</sub> 是一個封包<b>沒有遭遇碰撞</b>的機率。</li>
       </ul>
     </li>
   </ul>
-  <div class="callout tip">讀法：每個封包時間有 G 次嘗試，每次嘗試成功的機率是 P<sub>0</sub>，所以平均成功數 S = G × P<sub>0</sub>。接下來只要算出 P<sub>0</sub>。</div>
+  <h3>公式 ⑤：S = G · P<sub>0</sub></h3>
+  <ul>
+    <li><b>白話</b>：成功數 = 嘗試數 × 每次成功的機率。和「投籃 10 次、命中率 30%，平均進 3 球」是同一個算法。</li>
+    <li><span class="sup self">自編例子</span>G = 0.5、P<sub>0</sub> = 0.6：S = 0.5 × 0.6 = 0.3，表示每個封包時間嘗試 0.5 次，其中 0.3 次成功、0.2 次撞掉（之後還要重送）。</li>
+    <li>接下來兩節的工作只有一件事：<b>算出 P<sub>0</sub></b>。P<sub>0</sub> 取決於「會撞的時間窗多長」，Pure ALOHA 和 Slotted ALOHA 的差別就在這裡。</li>
+  </ul>
 
   <h2 id="vuln">7. 易受干擾期與 Pure ALOHA 吞吐量（p.15–17）<span class="en">（Vulnerable Period）</span></h2>
   <ul>
     <li><b>問題</b>（p.15）：灰色的封包在什麼條件下能完好送達？設封包長度 t，灰色封包在 t<sub>0</sub> + t 開始送、t<sub>0</sub> + 2t 送完。
       <ul>
-        <li>在 t<sub>0</sub> 到 t<sub>0</sub> + t 之間開始的封包，會撞到灰色封包的<b>開頭</b>。</li>
-        <li>在 t<sub>0</sub> + t 到 t<sub>0</sub> + 2t 之間開始的封包，會撞到灰色封包的<b>結尾</b>。</li>
-        <li>所以 <b>Vulnerable period 長 2t</b>（從 t<sub>0</sub> 到 t<sub>0</sub> + 2t）。</li>
+        <li>在 t<sub>0</sub> 到 t<sub>0</sub> + t 之間開始的封包，還沒送完灰色封包就開始了，會撞到灰色封包的<b>開頭</b>。</li>
+        <li>在 t<sub>0</sub> + t 到 t<sub>0</sub> + 2t 之間開始的封包，灰色封包還沒送完它就插進來，會撞到灰色封包的<b>結尾</b>。</li>
+        <li>所以 <b>Vulnerable period（易受干擾期）長 2t</b>（從 t<sub>0</sub> 到 t<sub>0</sub> + 2t）：只要有別的封包在這 2t 內開始，灰色封包就完了。</li>
       </ul>
     </li>
-    <li><b>吞吐量</b>（p.16）：2 個封包時間內平均有 2G 個封包，沒有其他封包的機率 <b>P<sub>0</sub> = e<sup>−2G</sup></b>；代入 S = GP<sub>0</sub> 得 <b>S = Ge<sup>−2G</sup></b>。</li>
-    <li><b>dS ⁄ dG = (1 − 2G)e<sup>−2G</sup></b>，令它 = 0 得 G = 0.5。</li>
-    <li><b>最大吞吐量</b>（p.17）：G = 0.5 時 <b>S = 1 ⁄ (2e) = 0.184</b>，最大通道使用率 <b>18.4%</b>。</li>
+    <li><span class="sup self">自編例子</span>封包長 t = 1 ms，灰色封包在 1 ms 開始、2 ms 結束。別人在 0.3 ms 開始 → 送到 1.3 ms，撞到開頭；在 1.8 ms 開始 → 撞到結尾；在 2.1 ms 開始 → 灰色已經送完，沒事。會撞的開始時間是 0–2 ms，共 2 ms = 2t。</li>
   </ul>
+  <h3>公式 ⑥：P<sub>0</sub> = e<sup>−2G</sup>，S = Ge<sup>−2G</sup>（p.16）</h3>
+  <ol>
+    <li><b>易受干擾期內平均有幾個封包</b>：每個封包時間平均 G 個，2 個封包時間就平均 <b>2G</b> 個。</li>
+    <li><b>這 2t 內一個都沒有的機率</b>：用公式 ③，λT = 2G、k = 0：P<sub>0</sub> = (2G)<sup>0</sup>e<sup>−2G</sup> ⁄ 0! = <b>e<sup>−2G</sup></b>（任何數的 0 次方 = 1，0! = 1）。</li>
+    <li><b>代入公式 ⑤</b>：S = G × e<sup>−2G</sup> = <b>Ge<sup>−2G</sup></b>。</li>
+  </ol>
+  <p><span class="sup self">自編例子</span>代幾個 G 看看：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>G（每個封包時間嘗試幾次）</th><th>2G</th><th>P<sub>0</sub> = e<sup>−2G</sup></th><th>S = G × P<sub>0</sub></th><th>白話</th></tr>
+    <tr><td>0.25</td><td>0.5</td><td>0.6065</td><td>0.152</td><td>人少，六成嘗試會成功</td></tr>
+    <tr><td><b>0.5</b></td><td>1</td><td>0.3679</td><td><b>0.184</b></td><td>最高點</td></tr>
+    <tr><td>1</td><td>2</td><td>0.1353</td><td>0.135</td><td>嘗試變多，成功反而變少</td></tr>
+    <tr><td>2</td><td>4</td><td>0.0183</td><td>0.037</td><td>幾乎全撞，通道塞爆</td></tr>
+  </table></div>
+  <p>S 先升後降：G 小時「沒人送」浪費通道，G 大時「一直撞」浪費通道，中間有個最好的 G。</p>
+
+  <h3>公式 ⑦：dS ⁄ dG = (1 − 2G)e<sup>−2G</sup>，最大值在 G = 0.5（p.16–17）</h3>
+  <ol>
+    <li><b>為什麼要微分</b>：找曲線最高點，就是找斜率 = 0 的地方。</li>
+    <li><b>乘積法則</b>：S = G × e<sup>−2G</sup> 是兩個東西相乘，(uv)′ = u′v + uv′。u = G → u′ = 1；v = e<sup>−2G</sup> → v′ = −2e<sup>−2G</sup>（e 的指數微分，要乘上指數的微分 −2）。</li>
+    <li>dS ⁄ dG = 1 × e<sup>−2G</sup> + G × (−2e<sup>−2G</sup>) = e<sup>−2G</sup> − 2Ge<sup>−2G</sup> = <b>(1 − 2G)e<sup>−2G</sup></b>（提出共同的 e<sup>−2G</sup>）。</li>
+    <li><b>令它 = 0</b>：e<sup>−2G</sup> 永遠大於 0，不可能是 0，所以只能 1 − 2G = 0 → <b>G = 0.5</b>。</li>
+    <li><b>代回去</b>：S = 0.5 × e<sup>−1</sup> = 0.5 × 0.3679 = <b>0.184 = 1 ⁄ (2e)</b>，最大通道使用率 <b>18.4%</b>（p.17）。</li>
+    <li><span class="sup self">自編驗算</span>左右各差一點：G = 0.4 → 0.4 × e<sup>−0.8</sup> = 0.4 × 0.4493 = 0.180；G = 0.6 → 0.6 × e<sup>−1.2</sup> = 0.6 × 0.3012 = 0.181，都比 0.184 小，確認 0.5 是最高點。</li>
+  </ol>
+  <p><b>意義</b>：Pure ALOHA 再怎麼調，通道最多只有 18.4% 的時間在成功傳送，其餘是碰撞或閒置。<span class="sup self">自編例子</span>1 Mbps 的通道，用 Pure ALOHA 最多只有約 184 kbps 是有用的資料。</p>
   <div class="figure" id="fig-vuln-wrap">
     <div class="fig-title">Vulnerable period：另一個封包什麼時候開始會撞？ <span class="tag">互動</span></div>
     <div class="fig-body"><div id="fig-vuln"></div><div class="status info" id="vuln-msg"></div></div>
@@ -230,18 +324,33 @@ flowchart TB
 
   <h2 id="slotted">8. Slotted ALOHA（p.17–18）</h2>
   <ul>
-    <li><b>做法</b>（p.18）：把時間切成離散的區間（slot），每個區間對應一個封包；封包只能在 slot 開頭送。</li>
-    <li><b>易受干擾期減半</b>：只剩 1 個封包時間。</li>
-    <li>沒有其他封包的機率 <b>P<sub>0</sub> = e<sup>−G</sup></b>，所以 <b>S = Ge<sup>−G</sup></b>。</li>
-    <li><span class="sup">補充</span>dS ⁄ dG = (1 − G)e<sup>−G</sup> = 0 → G = 1，最大 <b>S = 1 ⁄ e ≈ 0.368</b>，是 Pure ALOHA 的兩倍（講義 p.17 的圖上 Slotted 峰值也在 G = 1.0、約 0.37）。</li>
-    <li><span class="sup">補充</span>代價：所有站台要有共同的時間基準（時間同步）。</li>
+    <li><b>做法</b>（p.18）：把時間切成離散的區間（slot，時槽），每個區間剛好一個封包長；封包只能在 slot <b>開頭</b>送。中途有資料要送，也要等到下一個 slot 開頭。像公車只在整點發車，不能隨時出發。</li>
+    <li><b>易受干擾期減半</b>：大家都對齊 slot 開頭，兩個封包要嘛完全重疊（同一個 slot），要嘛完全錯開，不會再有「撞到一半」的情況。只有<b>同一個 slot</b> 也有人送才會撞，易受干擾期只剩 <b>1 個封包時間 t</b>。</li>
+    <li><span class="sup">補充</span>代價：所有站台要有共同的時間基準（時間同步），才知道 slot 什麼時候開始；有資料時平均還要多等半個 slot。</li>
   </ul>
+  <h3>公式 ⑧：P<sub>0</sub> = e<sup>−G</sup>，S = Ge<sup>−G</sup>，最大值在 G = 1</h3>
+  <ol>
+    <li>易受干擾期 1 個封包時間，平均有 G 個 → 沒有別人的機率 P<sub>0</sub> = G<sup>0</sup>e<sup>−G</sup> ⁄ 0! = <b>e<sup>−G</sup></b>。</li>
+    <li>S = G × P<sub>0</sub> = <b>Ge<sup>−G</sup></b>。</li>
+    <li><span class="sup">補充</span>乘積法則：dS ⁄ dG = 1 × e<sup>−G</sup> + G × (−e<sup>−G</sup>) = <b>(1 − G)e<sup>−G</sup></b>；令 = 0 → <b>G = 1</b>。</li>
+    <li>S = 1 × e<sup>−1</sup> = <b>1 ⁄ e ≈ 0.368</b>，是 Pure ALOHA 的兩倍（講義 p.17 的圖上 Slotted 峰值也在 G = 1.0、約 0.37）。</li>
+  </ol>
+  <p><span class="sup self">自編例子</span>和 Pure ALOHA 並排比較：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>G</th><th>Pure：Ge<sup>−2G</sup></th><th>Slotted：Ge<sup>−G</sup></th></tr>
+    <tr><td>0.25</td><td>0.152</td><td>0.25 × 0.7788 = 0.195</td></tr>
+    <tr><td>0.5</td><td><b>0.184</b></td><td>0.5 × 0.6065 = 0.303</td></tr>
+    <tr><td>1</td><td>0.135</td><td>1 × 0.3679 = <b>0.368</b></td></tr>
+    <tr><td>2</td><td>0.037</td><td>2 × 0.1353 = 0.271</td></tr>
+  </table></div>
+  <p><span class="sup self">自編例子</span>另一個看法：Slotted 下一個 slot 成功 = 這個 slot <b>剛好 1 個</b>封包，所以 S 其實就是 Pr[1] = G<sup>1</sup>e<sup>−G</sup> ⁄ 1! = Ge<sup>−G</sup>。在最佳點 G = 1，每個 slot 的命運是：空著 Pr[0] = 0.368、成功 Pr[1] = 0.368、碰撞 1 − 0.368 − 0.368 = 0.264。也就是說，就算在最好的情況下，仍有六成多的時間浪費在空閒或碰撞。</p>
 
   <h2 id="csma">9. CSMA 與三種 persistence（p.19–24）<span class="en">（Carrier Sense Multiple Access）</span></h2>
   <ul>
-    <li><b>Carrier Sense</b>（p.19）：很多情況下，站台在用通道之前能分辨通道是不是正在使用。</li>
-    <li>如果<b>感測到通道忙碌</b>，就沒有站台會嘗試使用，直到通道變閒。這就是 <b>CSMA 協定</b>的基本想法。</li>
-    <li><b>三種變形</b>（p.20）：1-persistent CSMA、Nonpersistent CSMA、p-persistent CSMA。</li>
+    <li><b>Carrier Sense（載波感測）</b>（p.19）：很多情況下，站台在用通道之前能「聽」出通道是不是正在使用（偵測到有訊號＝有人在送）。</li>
+    <li>如果<b>感測到通道忙碌</b>，就沒有站台會嘗試使用，直到通道變閒。這就是 <b>CSMA 協定</b>的基本想法：<b>先聽再講</b>，不打斷別人。ALOHA 是不管有沒有人在講都直接開口，CSMA 至少會先聽一下。</li>
+    <li><span class="sup">補充</span>CSMA 還是會撞：訊號傳過去要時間。A 開始送後，訊號還沒傳到 B 之前，B 聽起來還是安靜的，B 也開始送，就撞了。所以傳播時間越長（相對於封包長度），CSMA 越不靈。</li>
+    <li><b>三種變形</b>（p.20）：差別在「聽到通道忙時怎麼辦」和「通道一閒下來要不要馬上送」：1-persistent CSMA、Nonpersistent CSMA、p-persistent CSMA。persistence 是「堅持程度」，指站台有多執著地一直守著通道。</li>
   </ul>
   <div class="tbl-wrap"><table>
     <tr><th>Persistence（p.21–23）</th><th>通道忙碌時</th><th>通道閒置時</th><th>特性</th></tr>
@@ -250,8 +359,27 @@ flowchart TB
     <tr><td><b>p-persistent</b></td><td>持續感測，等到閒置</td><td>以<b>機率 p</b> 送；以 1 − p 等下一個 slot 再判斷</td><td>介於兩者之間；用於 slotted 通道。等待後通道又忙，就當作碰撞進入退避</td></tr>
   </table></div>
   <ul>
-    <li><b>1-persistent CSMA 的流程</b>（p.23）：送之前先聽；通道忙就等到閒；通道閒就送；發生碰撞就等隨機時間，從頭再來。</li>
-    <li>叫 <b>1-persistent</b> 是因為站台發現通道閒置時，<b>以機率 1</b> 傳送。</li>
+    <li><b>白話比喻</b>（排隊等廁所）：
+      <ul>
+        <li><b>1-persistent</b>：一直站在門口等，門一開馬上衝進去。只有你一個人等時最快；但如果門口站了三個人，門一開三個人一起衝（碰撞）。</li>
+        <li><b>Nonpersistent</b>：看到有人就先走開，隨便過一陣子再回來看。大家回來的時間不一樣，很少撞；但可能廁所早就空了，你還在外面晃（浪費）。</li>
+        <li><b>p-persistent</b>：站在門口等，門開時擲一枚「p 的機率是正面」的硬幣，正面才進去，反面就再等一個 slot 再擲。等的人多時，大家不會同時衝。</li>
+      </ul>
+    </li>
+    <li><b>1-persistent CSMA 的流程</b>（p.23）：送之前先聽；通道忙就等到閒；通道閒就送；發生碰撞就等隨機時間，從頭再來。叫 <b>1-persistent</b> 是因為站台發現通道閒置時，<b>以機率 1</b>（一定）傳送。</li>
+  </ul>
+  <h3>公式 ⑨：p-persistent 在第 n 個 slot 才送出的機率 = (1 − p)<sup>n−1</sup> × p</h3>
+  <p><span class="sup">補充</span>講義只畫流程圖，下面的式子是依流程圖自行推出（假設通道一直保持閒置）。</p>
+  <ul>
+    <li><b>白話</b>：第 n 個 slot 才送 = 前 n − 1 次擲硬幣都是反面（每次機率 1 − p），第 n 次是正面（機率 p）。平均要等 1 ⁄ p 個 slot 才送。</li>
+    <li><span class="sup self">自編例子</span>p = 0.5：第 1 個 slot 就送 0.5；第 2 個 0.5 × 0.5 = 0.25；第 3 個 0.5<sup>2</sup> × 0.5 = 0.125；平均等 1 ⁄ 0.5 = 2 個 slot。p = 0.1：平均要等 10 個 slot。</li>
+    <li><span class="sup self">自編例子</span><b>兩個站同時在等</b>，通道一閒，兩人在同一個 slot 都決定送（碰撞）的機率 = p × p：
+      <ul>
+        <li>1-persistent（p = 1）：1 × 1 = <b>100%</b>，一定撞。</li>
+        <li>p = 0.5：0.25；p = 0.1：0.01。</li>
+      </ul>
+      p 越小越不容易撞，但平均等越久，這就是下面 p.24 比較裡「p 越小吞吐量越高、延遲越大」的原因。
+    </li>
   </ul>
   <div class="figure" id="fig-pers-wrap">
     <div class="fig-title">三種 persistence 的行為 <span class="tag">動畫</span></div>
@@ -295,18 +423,20 @@ flowchart TB
     <div class="caption">依講義第 17、24 頁重繪。ALOHA 與 Slotted ALOHA 用講義的公式；<span class="sup">補充</span>1-persistent 與 Nonpersistent CSMA 用 Kleinrock–Tobagi（1975）的公式，a = 傳播延遲 ÷ 封包傳輸時間。a 越大，「聽到時已經太遲」的機會越多，CSMA 的優勢越小。</div>
   </div>
   <ul>
+    <li><span class="sup self">自編例子</span><b>a 怎麼算</b>：傳播延遲 5 μs、一個封包送 500 μs，a = 5 ⁄ 500 = 0.01。意思是「別人開始送之後，要過封包長度的 1% 你才聽得到」，這 1% 的時間內你以為通道是閒的。a 越小，先聽再送越有效。</li>
     <li><b>比較</b>（p.24）：最低的是 Aloha，其次 Slotted Aloha，再來是 1-persistent、0.5-persistent、0.1-persistent CSMA；Nonpersistent 與 0.01-persistent CSMA 最高，接近 1。</li>
-    <li>p 越小，高負載時越不容易撞，吞吐量越高；代價是站台常常在等，<b>延遲變大</b>。</li>
+    <li>p 越小，高負載時越不容易撞，吞吐量越高；代價是站台常常在等，<b>延遲變大</b>（見公式 ⑨ 的例子）。</li>
     <li>Nonpersistent 的曲線在 G 很大時仍然很高，因為忙碌時大家各自隨機散開，閒下來時同時送的機會小。</li>
   </ul>
 
   <h2 id="cd">10. CSMA/CD（p.25–28）<span class="en">（CSMA with Collision Detection）</span></h2>
   <ul>
-    <li>兩個站台同時傳送時，雙方幾乎<b>立刻</b>就能偵測到碰撞（p.25）。</li>
-    <li>與其把封包送完，不如在<b>偵測到碰撞時立刻停止傳送</b>。</li>
-    <li>這個協定叫 <b>CSMA with Collision Detection（CSMA/CD）</b>，用在 <b>Ethernet</b>。細節（2a、BEBA、jam、訊框格式）見 <a href="ch1-csma-cd.html">CH 1</a>。<span class="sup">補充</span>2a：最壞情況下偵測到碰撞所需的時間；BEBA：二元指數退避；jam：碰撞後送出的擾亂訊號。</li>
-    <li><b>三種狀態</b>（p.27）：CSMA/CD 處在 <b>contention</b>（競爭）、<b>transmission</b>（傳送）、<b>idle</b>（閒置）其中之一。</li>
-    <li><b>能量位準</b>（p.28）：傳送訊框時能量位準是一般值；閒置時為 0；碰撞時兩個訊號疊加，能量明顯變高，站台就是靠這個偵測碰撞。</li>
+    <li>在有線網路上，站台可以<b>邊送邊聽</b>：送出去的同時也量線上的訊號，兩個站台同時傳送時，雙方幾乎<b>立刻</b>就能偵測到碰撞（p.25）。</li>
+    <li>既然已經知道撞了，這個封包反正要重送，與其把它送完，不如在<b>偵測到碰撞時立刻停止傳送</b>，把通道早點讓出來。</li>
+    <li>這個協定叫 <b>CSMA with Collision Detection（CSMA/CD，載波感測多重存取／碰撞偵測）</b>，用在 <b>Ethernet</b>（有線乙太網路）。細節見 <a href="ch1-csma-cd.html">CH 1</a>。<span class="sup">補充</span>2a：最壞情況下偵測到碰撞所需的時間（訊號跑到最遠端再跑回來）；BEBA：二元指數退避，也就是上面公式 ② 的抽籤範圍加倍；jam：碰撞後送出的擾亂訊號，確保所有站台都知道撞了。</li>
+    <li><span class="sup self">自編例子</span><b>停下來省了多少</b>：封包送完要 1000 μs，偵測到碰撞最多要 50 μs。ALOHA 撞了也要把 1000 μs 送完才知道失敗，通道浪費 1000 μs；CSMA/CD 最多 50 μs 就停（再加上很短的 jam），浪費約 1 ⁄ 20。封包越長、偵測越快，省越多。</li>
+    <li><b>三種狀態</b>（p.27）：CSMA/CD 的通道處在 <b>contention</b>（競爭：大家在搶、可能在撞）、<b>transmission</b>（傳送：有人搶到了正在送）、<b>idle</b>（閒置：沒人要送）其中之一，三者輪流出現。</li>
+    <li><b>能量位準</b>（p.28）：傳送訊框時能量位準是一般值；閒置時為 0；碰撞時兩個訊號疊加，能量明顯變高。站台就是看到「能量比自己送的還高」，判斷發生了碰撞。</li>
   </ul>
   <div class="figure">
     <div class="fig-title">CSMA/CD 的傳送流程（講義 p.26） <span class="tag static">圖解</span></div>
@@ -327,7 +457,7 @@ flowchart TB
   R --> TB["Wait T_B time（T_B = R × Tₚ 或 R × T_fr）"]
   TB --> P
     </div></div>
-    <div class="caption">依講義第 26 頁重繪。和 ALOHA（p.6）比，多了「先用 persistence 方法聽通道」、「邊送邊收以偵測碰撞」、「碰撞後送 jamming signal」；不需要等 ACK。K<sub>max</sub> 通常是 15。</div>
+    <div class="caption">依講義第 26 頁重繪。和 ALOHA（p.6）比，多了「先用 persistence 方法聽通道」、「邊送邊收以偵測碰撞」、「碰撞後送 jamming signal」；不需要等 ACK。K<sub>max</sub> 通常是 15。退避的算法和公式 ② 相同。</div>
   </div>
   <div class="figure" id="fig-cd-wrap">
     <div class="fig-title">CSMA/CD 的三種狀態與能量位準（講義 p.27–28） <span class="tag static">圖解</span></div>
@@ -337,9 +467,22 @@ flowchart TB
 
   <h2 id="ca">11. CSMA/CA（p.29–30）<span class="en">（CSMA with Collision Avoidance）</span></h2>
   <ul>
-    <li>用在 <b>WiFi</b>（p.29）。無線站台邊送邊收不容易偵測碰撞，所以改成<b>避免</b>碰撞。</li>
-    <li><b>時序</b>：持續感測通道（Busy）→ 發現閒置（Found idle）→ 等 <b>IFS</b> → <b>Contention window</b>（大小以 <b>binary exponential</b> 成長）→ Send frame → Time-out（等 ACK）。<span class="sup">補充</span>binary exponential：每失敗一次範圍加倍。</li>
+    <li>用在 <b>WiFi</b>（p.29）。無線站台很難邊送邊收：自己發射的訊號太強，會蓋過遠方別人微弱的訊號，聽不出有沒有撞。既然偵測不到，就改成事先<b>避免</b>碰撞（Collision Avoidance），撞了沒有就靠 ACK 確認。</li>
+    <li><b>時序</b>（白話）：
+      <ol>
+        <li>持續感測通道（Busy）→ 發現閒置（Found idle）。</li>
+        <li>不馬上送，先等一段固定的 <b>IFS</b>（Interframe Space，訊框間隔），確定通道真的閒了。</li>
+        <li>再進入 <b>Contention window</b>（競爭視窗）：抽一個隨機數 R，等 R 個 slot。大家抽的不一樣，抽到小的先送，別人聽到有人送就停下來，避開碰撞。視窗大小以 <b>binary exponential</b> 成長（每失敗一次範圍加倍）。</li>
+        <li>Send frame → Time-out（等 ACK）。沒等到 ACK 就當作撞了，K 加 1 重來。</li>
+      </ol>
+    </li>
     <li>細節（SIFS／DIFS、退避凍結、RTS/CTS、NAV）見 <a href="ch2-4-80211-dcf.html">CH 2-4</a>。<span class="sup">補充</span>SIFS／DIFS：最短／DCF 訊框間隔；NAV：站台記錄通道被預約到何時的計時器。</li>
+  </ul>
+  <h3>公式 ⑩：Contention window = 2<sup>K</sup> − 1，等 R 個 slot（忙碌就凍結）</h3>
+  <ul>
+    <li><b>符號</b>：K＝失敗次數；R 在 0 到 2<sup>K</sup> − 1 之間隨機抽；slot＝一個固定長度的時間單位。</li>
+    <li><span class="sup self">自編例子</span>K = 0（第一次送）：範圍 0–0，只能抽 0；K = 1：0–1；K = 2：0–3；K = 3：0–7。<span class="sup">補充</span>這是講義流程圖的寫法；實際 802.11 第一次就有 CW<sub>min</sub>（例如 15 或 31），見 CH 2-4。</li>
+    <li><span class="sup self">自編例子</span><b>凍結怎麼算</b>：抽到 R = 3。閒置倒數過 2 個 slot（剩 1）時別人開始送，通道變忙 → 計數器停在 1，不重抽。等通道再閒、等完 IFS 後，從 1 接著倒數，再 1 個 slot 就送出。已經等過的時間不會白費，所以等越久的站台越接近能送。</li>
   </ul>
   <div class="figure">
     <div class="fig-title">CSMA/CA 的傳送流程（講義 p.30） <span class="tag static">圖解</span></div>
@@ -366,6 +509,7 @@ flowchart TB
   </div>
 
   <h2 id="traffic">12. 流量模型（p.34–42）<span class="en">（Traffic Model）</span></h2>
+  <p>前面算吞吐量都假設封包照 Poisson 到達。實際上不同應用產生封包的樣子差很多，流量模型就是用數學描述「封包什麼時候來」，分析或模擬網路時拿來當輸入。</p>
   <div class="tbl-wrap"><table>
     <tr><th>模型（p.34）</th><th>例子</th><th>怎麼產生封包</th></tr>
     <tr><td><b>Constant-Bit-Rate（CBR）</b></td><td>傳統（電路交換）語音</td><td>以固定位元率 R 產生，封包間隔固定（p.36）</td></tr>
@@ -374,6 +518,17 @@ flowchart TB
     <tr><td><b>Interrupted Poisson Process（IPP）</b></td><td>突發（bursty）資料</td><td>ON 時是速率 λ 的 Poisson、OFF 時不送（p.41）</td></tr>
     <tr><td><b>Markov Modulated Poisson Process（MMPP）</b></td><td>多媒體流量</td><td>多個狀態，狀態 i 是速率 λ<sub>i</sub> 的 Poisson；狀態間依機率 p<sub>ij</sub> 轉移（p.42）</td></tr>
   </table></div>
+  <ul>
+    <li><b>白話對照</b>：
+      <ul>
+        <li><b>CBR</b>：像水龍頭開著固定流量，每隔固定時間一個封包。傳統電話一通電話就佔固定頻寬。</li>
+        <li><b>On-Off</b>：講電話時有講話才送（ON）、沉默時不送（OFF），講話時的速率固定。</li>
+        <li><b>Poisson</b>：像客人隨機上門，平均速率固定，但什麼時候來完全隨機。</li>
+        <li><b>IPP</b>：On-Off 的 ON 期間改成「隨機上門」：一陣忙一陣閒，忙的時候封包隨機來。</li>
+        <li><b>MMPP</b>：不只忙／閒兩種，而是好幾種忙碌程度（例如影片的靜態畫面、一般畫面、劇烈動作），每種程度各有自己的 Poisson 速率。</li>
+      </ul>
+    </li>
+  </ul>
   <ul><li><span class="sup">補充</span>名詞解釋
     <ul>
       <li><b>位元率</b>：每秒產生的位元數</li>
@@ -381,27 +536,57 @@ flowchart TB
       <li><b>封包化語音</b>：把語音切成封包送，例如 VoIP</li>
       <li><b>突發（bursty）</b>：一陣一陣地大量產生，中間有空檔</li>
       <li><b>指數分佈</b>：描述「等到下一個事件要多久」的機率分佈（下方說明）</li>
+      <li><b>Markov（馬可夫）</b>：下一個狀態只和目前的狀態有關，和更早之前怎麼來的無關</li>
     </ul></li></ul>
   <h3>指數分佈（p.35）<span class="en">（Exponential Distribution）</span></h3>
+  <p>Poisson 問的是「一段時間內來<b>幾個</b>」；指數分佈問的是同一件事的另一面：「要等<b>多久</b>才來下一個」。</p>
+  <h3>公式 ⑪：P(W &gt; t) = e<sup>−λt</sup>、F<sub>W</sub>(t) = 1 − e<sup>−λt</sup>、f<sub>W</sub>(t) = λe<sup>−λt</sup></h3>
+  <ol>
+    <li>令 W 表示 Poisson 過程中，從開始到<b>第一次</b>事件發生的時間（隨機變數）。因為 Poisson 過程隨時重新開始都一樣，<b>W 也代表兩次事件的間隔</b>。</li>
+    <li><b>關鍵轉換</b>：「等超過 t 才來第一個」等於「[0, t] 這段時間內 0 個」。用公式 ③，λT = λt、k = 0：<b>P(W &gt; t) = (λt)<sup>0</sup>e<sup>−λt</sup> ⁄ 0! = e<sup>−λt</sup></b>，t &gt; 0。</li>
+    <li><b>累積分佈（CDF，「t 以內就來了」的機率）</b>：F<sub>W</sub>(t) = P(W ≤ t) = 1 − P(W &gt; t) = <b>1 − e<sup>−λt</sup></b>。</li>
+    <li><b>機率密度（PDF）</b>：CDF 微分。1 微分是 0；−e<sup>−λt</sup> 微分是 −(−λ)e<sup>−λt</sup> = λe<sup>−λt</sup>，所以 f<sub>W</sub>(t) = <b>λe<sup>−λt</sup></b>，t &gt; 0。</li>
+    <li>這叫<b>指數分配</b>。</li>
+  </ol>
+  <p><span class="sup self">自編例子</span>平均每秒來 λ = 2 個封包：</p>
   <ul>
-    <li>令 W 表示 Poisson 過程中，從開始到<b>第一次</b>事件發生的時間（隨機變數）。<b>W 也代表兩次事件的間隔</b>。</li>
-    <li>由 Poisson：<b>P(W &gt; t) = P(在 [0, t] 中無事件發生) = e<sup>−λt</sup></b>，t &gt; 0（就是 P(0, t)）。</li>
-    <li>累積分佈：F<sub>W</sub>(t) = P(W ≤ t) = 1 − P(W &gt; t) = <b>1 − e<sup>−λt</sup></b>。</li>
-    <li>微分得機率密度：f<sub>W</sub>(t) = F′<sub>W</sub>(t) = <b>λe<sup>−λt</sup></b>，t &gt; 0。</li>
-    <li>這叫<b>指數分配</b>。E(W) = <b>1 ⁄ λ</b>（第一次事件發生的平均時間），Var(W) = <b>1 ⁄ λ<sup>2</sup></b>。</li>
+    <li>等超過 1 秒都沒來：P(W &gt; 1) = e<sup>−2×1</sup> = e<sup>−2</sup> = <b>0.135</b>。</li>
+    <li>等超過 0.5 秒：e<sup>−2×0.5</sup> = e<sup>−1</sup> = 0.368；所以 0.5 秒內就來的機率 F(0.5) = 1 − 0.368 = <b>0.632</b>。</li>
+    <li>PDF 在 t = 0 是 λe<sup>0</sup> = 2，越往後越小：很短的間隔最常見，很長的間隔少見但會發生。</li>
   </ul>
+  <h3>公式 ⑫：E(W) = 1 ⁄ λ、Var(W) = 1 ⁄ λ<sup>2</sup></h3>
+  <ul>
+    <li><b>白話</b>：平均每秒來 λ 個，平均間隔當然是 1 ⁄ λ 秒。E(W) = 1 ⁄ λ 就是「第一次事件發生的平均時間」。</li>
+    <li><span class="sup">補充</span>推導：E(W) = ∫<sub>0</sub><sup>∞</sup> t · λe<sup>−λt</sup> dt，用分部積分得 1 ⁄ λ；Var(W) = E(W<sup>2</sup>) − [E(W)]<sup>2</sup> = 2 ⁄ λ<sup>2</sup> − 1 ⁄ λ<sup>2</sup> = 1 ⁄ λ<sup>2</sup>。</li>
+    <li><span class="sup self">自編例子</span>λ = 2 個／秒：平均間隔 E(W) = 1 ⁄ 2 = <b>0.5 秒</b>；Var(W) = 1 ⁄ 4 = <b>0.25 秒<sup>2</sup></b>，標準差 = √0.25 = 0.5 秒，和平均一樣大，表示間隔忽長忽短、變化很大（CBR 的間隔固定，標準差是 0）。</li>
+  </ul>
+
   <h3>On-Off Source（p.37–39）</h3>
   <ul>
     <li>ON 狀態：以<b>固定位元率 R</b> 送；停留時間是<b>平均 1 ⁄ β</b> 的指數分佈，以速率 β 轉到 OFF。</li>
     <li>OFF 狀態：不送；停留時間是<b>平均 1 ⁄ α</b> 的指數分佈，以速率 α 轉回 ON。</li>
-    <li><b>平均位元率</b>：<b>R<sub>m</sub> = R·(1⁄β) ⁄ (1⁄α + 1⁄β) = αR ⁄ (α + β)</b>（ON 時間佔的比例 × R）。</li>
-    <li>On-Off source 通常用 3 個參數描述：<b>R、R<sub>m</sub>、1 ⁄ β</b>（平均 burst 長度）。<span class="sup">補充</span>burst：一次連續送出的一段資料。</li>
+    <li><b>速率和平均時間互為倒數</b>：β 是「每秒離開 ON 幾次」，所以平均在 ON 待 1 ⁄ β 秒；α 同理。</li>
+    <li>On-Off source 通常用 3 個參數描述：<b>R、R<sub>m</sub>、1 ⁄ β</b>（平均 burst 長度）。<span class="sup">補充</span>burst：一次連續送出的一段資料，也就是一段 ON。</li>
   </ul>
+  <h3>公式 ⑬：R<sub>m</sub> = R·(1⁄β) ⁄ (1⁄α + 1⁄β) = αR ⁄ (α + β)</h3>
+  <ol>
+    <li><b>白話</b>：平均位元率 = ON 時的速率 × ON 佔全部時間的比例。OFF 時是 0，不貢獻。</li>
+    <li><b>ON 的比例</b>：一個 ON + 一個 OFF 平均長 1⁄β + 1⁄α，其中 ON 佔 1⁄β，比例 = (1⁄β) ⁄ (1⁄α + 1⁄β)。</li>
+    <li><b>化簡</b>：分子分母同乘 αβ：(1⁄β) × αβ = α；(1⁄α + 1⁄β) × αβ = β + α。所以比例 = α ⁄ (α + β)，R<sub>m</sub> = <b>αR ⁄ (α + β)</b>。</li>
+  </ol>
+  <p><span class="sup self">自編例子</span>封包語音，講話時 R = 64 kbps，平均講 0.4 秒（1⁄β = 0.4 → β = 2.5）、平均停 0.6 秒（1⁄α = 0.6 → α ≈ 1.667）：</p>
+  <ul>
+    <li>用比例算：ON 比例 = 0.4 ⁄ (0.4 + 0.6) = 0.4，R<sub>m</sub> = 64 × 0.4 = <b>25.6 kbps</b>。</li>
+    <li>用化簡後的式子驗算：1.667 × 64 ⁄ (1.667 + 2.5) = 106.67 ⁄ 4.167 = <b>25.6 kbps</b>，一樣。</li>
+    <li>意義：和 CBR 一直佔 64 kbps 比，On-Off 平均只要 40% 的頻寬，這就是封包化語音省頻寬的原因；但講話時瞬間仍需要 64 kbps，所以用 R、R<sub>m</sub>、1⁄β 三個參數才描述得完整。</li>
+    <li>下方互動圖用的參數：R = 4 封包／秒、1⁄β = 2 秒、1⁄α = 3 秒 → R<sub>m</sub> = 4 × 2 ⁄ (2 + 3) = 1.6 封包／秒。</li>
+  </ul>
+
   <h3>Poisson、IPP、MMPP（p.40–42）</h3>
   <ul>
-    <li><b>Poisson process</b>（p.40）：速率 λ，到達間隔（interarrival time）是平均 1 ⁄ λ 的指數分佈。</li>
-    <li><b>IPP</b>（p.41）：和 On-Off 一樣的兩狀態（ON 平均 1 ⁄ β、OFF 平均 1 ⁄ α），但 ON 時不是固定位元率，而是<b>速率 λ 的 Poisson</b>。</li>
-    <li><b>MMPP</b>（p.42）：例子是 3 狀態 MMPP；在狀態 i 停留平均 1 ⁄ α<sub>i</sub> 的指數時間，期間是速率 λ<sub>i</sub> 的 Poisson，離開時依 p<sub>ij</sub> 轉到狀態 j。IPP 是 MMPP 的特例（兩狀態，其中一個 λ = 0）。</li>
+    <li><b>Poisson process</b>（p.40）：速率 λ，到達間隔（interarrival time）是平均 1 ⁄ λ 的指數分佈（公式 ⑪、⑫）。</li>
+    <li><b>IPP</b>（p.41）：和 On-Off 一樣的兩狀態（ON 平均 1 ⁄ β、OFF 平均 1 ⁄ α），但 ON 時不是固定位元率，而是<b>速率 λ 的 Poisson</b>。<span class="sup">補充</span>平均速率和 On-Off 同理：λ × α ⁄ (α + β)。<span class="sup self">自編例子</span>互動圖的 IPP：λ = 4、ON 比例 2 ⁄ 5 → 平均 4 × 0.4 = 1.6 個／秒，和上面 On-Off 的平均一樣，但封包在 ON 期間是隨機擠在一起，不是等間隔。</li>
+    <li><b>MMPP</b>（p.42）：例子是 3 狀態 MMPP；在狀態 i 停留平均 1 ⁄ α<sub>i</sub> 的指數時間，期間是速率 λ<sub>i</sub> 的 Poisson，離開時依 p<sub>ij</sub>（從 i 轉到 j 的機率）轉到狀態 j。IPP 是 MMPP 的特例（兩狀態，其中一個 λ = 0）。</li>
   </ul>
   <div class="figure">
     <div class="fig-title">On-Off／IPP 與 3 狀態 MMPP（講義 p.37、p.41、p.42） <span class="tag static">圖解</span></div>
@@ -433,39 +618,24 @@ flowchart LR
     <div class="caption">依講義第 36–42 頁的定義產生 60 秒的封包到達。上方色帶是目前狀態，下方每條線是一個封包。參數：R = 4 封包／秒；On-Off 與 IPP 的 1⁄β = 2 秒、1⁄α = 3 秒；Poisson λ = 2；IPP 的 ON 速率 λ = 4；MMPP 三狀態 λ = 1、4、10，停留平均 4、2、1 秒。<span class="sup">補充</span>參數值是示意用。</div>
   </div>
 
-  <h2 id="calc">13. 公式拆解與範例計算</h2>
-  <div class="callout note">本章公式都以「一個封包（訊框）傳輸時間」為時間單位。G、S 的單位是「個 ⁄ 封包時間」。</div>
-
-  <h3>① Poisson 機率</h3>
-  <div class="callout tip"><b>Pr[k] = G<sup>k</sup>e<sup>−G</sup> ⁄ k!</b></div>
-  <p>符號：G＝每個封包時間平均產生幾個封包；k＝實際產生的個數。</p>
-  <p><span class="sup self">自編例子</span>λ = 4 取自講義 p.11 的圖；下面的機率值為自行代入計算，講義沒有列出。</p>
-  <ol>
-    <li>講義 p.11 的 λ = 4：Pr[0] = e<sup>−4</sup> = <b>0.0183</b>。</li>
-    <li>Pr[4] = 4<sup>4</sup> × e<sup>−4</sup> ⁄ 4! = 256 × 0.0183 ⁄ 24 = <b>0.195</b>，和 p.11 圖上紫色峰值（約 0.20）一致。</li>
-    <li>Pr[3] = 64 × 0.0183 ⁄ 6 = 0.195，和 Pr[4] 一樣高，所以圖上 k = 3、4 兩點並排。</li>
-  </ol>
-
-  <h3>② Pure ALOHA 最大吞吐量</h3>
-  <div class="callout tip"><b>S = Ge<sup>−2G</sup></b>　　<b>dS ⁄ dG = (1 − 2G)e<sup>−2G</sup></b></div>
-  <ol>
-    <li>令 dS ⁄ dG = 0：e<sup>−2G</sup> 永遠 &gt; 0，所以 1 − 2G = 0 → <b>G = 0.5</b>。</li>
-    <li>S = 0.5 × e<sup>−1</sup> = 0.5 × 0.3679 = <b>0.184</b>。</li>
-  </ol>
-  <p><b>意義</b>：通道最多只有 18.4% 的時間在成功傳送，其餘是碰撞或閒置。</p>
-
-  <h3>③ Slotted ALOHA 最大吞吐量</h3>
-  <div class="callout tip"><b>S = Ge<sup>−G</sup></b>　　<b>dS ⁄ dG = (1 − G)e<sup>−G</sup></b></div>
-  <ol>
-    <li>1 − G = 0 → <b>G = 1</b>；S = 1 × e<sup>−1</sup> = <b>0.368</b>。</li>
-  </ol>
-
-  <h3>④ 指數分佈</h3>
-  <div class="callout tip"><b>P(W &gt; t) = e<sup>−λt</sup></b>　　<b>E(W) = 1 ⁄ λ</b>　　<b>Var(W) = 1 ⁄ λ<sup>2</sup></b></div>
-
-  <h3>⑤ On-Off 平均位元率</h3>
-  <div class="callout tip"><b>R<sub>m</sub> = αR ⁄ (α + β)</b></div>
-
+  <h2 id="calc">13. 公式總整理</h2>
+  <div class="callout note">本章公式都以「一個封包（訊框）傳輸時間」為時間單位，G、S 的單位是「個 ⁄ 封包時間」。每個公式的展開說明與代入計算在右欄連結的小節。</div>
+  <div class="tbl-wrap"><table>
+    <tr><th>#</th><th>公式</th><th>一句話</th><th>自編例子結果</th><th>詳見</th></tr>
+    <tr><td>①</td><td>Time-out = 2T<sub>p</sub></td><td>一去一回的最長時間</td><td>T<sub>p</sub> = 10 μs → 20 μs</td><td><a href="#aloha">§3</a></td></tr>
+    <tr><td>②</td><td>R ∈ [0, 2<sup>K</sup> − 1]，T<sub>B</sub> = R × T<sub>p</sub></td><td>每失敗一次抽籤範圍加倍</td><td>K = 2、R = 3 → 30 μs</td><td><a href="#aloha">§3</a></td></tr>
+    <tr><td>③</td><td>P(k, T) = (λT)<sup>k</sup>e<sup>−λT</sup> ⁄ k!</td><td>二項分佈切到無限細</td><td>λT = 2：P(0) = 0.135、P(1) = P(2) = 0.271</td><td><a href="#poisson">§5</a></td></tr>
+    <tr><td>④</td><td>Pr[k] = G<sup>k</sup>e<sup>−G</sup> ⁄ k!</td><td>一個封包時間內來 k 個</td><td>G = 0.5：Pr[0] = 0.607、Pr[1] = 0.303</td><td><a href="#poisson">§5</a></td></tr>
+    <tr><td>⑤</td><td>S = G · P<sub>0</sub></td><td>成功 = 嘗試 × 成功率</td><td>0.5 × 0.6 = 0.3</td><td><a href="#gs">§6</a></td></tr>
+    <tr><td>⑥</td><td>P<sub>0</sub> = e<sup>−2G</sup>，S = Ge<sup>−2G</sup></td><td>Pure ALOHA，易受干擾期 2t</td><td>G = 1 → 0.135</td><td><a href="#vuln">§7</a></td></tr>
+    <tr><td>⑦</td><td>dS ⁄ dG = (1 − 2G)e<sup>−2G</sup></td><td>斜率 0 → G = 0.5</td><td>S<sub>max</sub> = 1 ⁄ (2e) = 0.184</td><td><a href="#vuln">§7</a></td></tr>
+    <tr><td>⑧</td><td>P<sub>0</sub> = e<sup>−G</sup>，S = Ge<sup>−G</sup></td><td>Slotted，易受干擾期 t</td><td>G = 1 → S<sub>max</sub> = 1 ⁄ e = 0.368</td><td><a href="#slotted">§8</a></td></tr>
+    <tr><td>⑨</td><td><span class="sup">補充</span>(1 − p)<sup>n−1</sup>p</td><td>p-persistent 第 n 個 slot 才送</td><td>p = 0.5：0.5、0.25、0.125</td><td><a href="#csma">§9</a></td></tr>
+    <tr><td>⑩</td><td>CW = 2<sup>K</sup> − 1，忙碌就凍結</td><td>CSMA/CA 的隨機等待</td><td>R = 3，倒數到 1 時凍結，之後再等 1 slot</td><td><a href="#ca">§11</a></td></tr>
+    <tr><td>⑪</td><td>P(W &gt; t) = e<sup>−λt</sup>、F = 1 − e<sup>−λt</sup>、f = λe<sup>−λt</sup></td><td>等多久才來下一個</td><td>λ = 2：P(W &gt; 1) = 0.135</td><td><a href="#traffic">§12</a></td></tr>
+    <tr><td>⑫</td><td>E(W) = 1 ⁄ λ、Var(W) = 1 ⁄ λ<sup>2</sup></td><td>平均間隔是速率的倒數</td><td>λ = 2：0.5 秒、0.25 秒<sup>2</sup></td><td><a href="#traffic">§12</a></td></tr>
+    <tr><td>⑬</td><td>R<sub>m</sub> = αR ⁄ (α + β)</td><td>ON 速率 × ON 比例</td><td>64 kbps × 0.4 = 25.6 kbps</td><td><a href="#traffic">§12</a></td></tr>
+  </table></div>
   <h2 id="glossary">14. 專有名詞對照</h2>
   <details><summary>展開 22 個名詞</summary><div class="inner"><div class="tbl-wrap"><table>
     <tr><th>中文</th><th>英文（縮寫）</th><th>解釋</th></tr>
@@ -504,6 +674,8 @@ flowchart LR
     <li><details><summary>說明 Vulnerable period 為什麼是 2t</summary><div class="inner">在灰色封包開始前 t 內開始的封包撞到它的開頭，在它傳送期間 t 內開始的撞到結尾，共 2t。</div></details></li>
     <li><details><summary>推導 Pure ALOHA 的最大吞吐量</summary><div class="inner">P<sub>0</sub> = e<sup>−2G</sup>，S = Ge<sup>−2G</sup>，dS/dG = (1 − 2G)e<sup>−2G</sup> = 0 → G = 0.5，S = 1/(2e) = 0.184（18.4%）。</div></details></li>
     <li><details><summary>推導 Slotted ALOHA 的吞吐量與最大值</summary><div class="inner">易受干擾期減半成 t，P<sub>0</sub> = e<sup>−G</sup>，S = Ge<sup>−G</sup>；G = 1 時最大 1/e = 0.368。</div></details></li>
+    <li><details><summary>G = 1 時，Pure ALOHA 與 Slotted ALOHA 的 S 各是多少？為什麼差這麼多？</summary><div class="inner">Pure：1 × e<sup>−2</sup> = 0.135；Slotted：1 × e<sup>−1</sup> = 0.368。Slotted 的易受干擾期只有 t（Pure 是 2t），沒有別人的機率從 e<sup>−2G</sup> 變成 e<sup>−G</sup>。</div></details></li>
+    <li><details><summary>碰撞 3 次後（K = 3），R 的範圍是多少？兩個站再撞的機率？</summary><div class="inner">R ∈ [0, 7]，共 8 個值；兩站抽到同一個的機率 1 ⁄ 8 = 12.5%。</div></details></li>
     <li><details><summary>比較 1-persistent、Nonpersistent、p-persistent CSMA</summary><div class="inner">1-persistent：忙就一直聽，閒了以機率 1 送（碰撞多）；Nonpersistent：忙就隨機等再聽（碰撞少、延遲大）；p-persistent：閒了以機率 p 送，否則等一個 slot（介於兩者）。</div></details></li>
     <li><details><summary>依 p.24 排出各協定的吞吐量高低</summary><div class="inner">Aloha &lt; Slotted Aloha &lt; 1-persistent &lt; 0.5-persistent &lt; 0.1-persistent &lt; Nonpersistent ≈ 0.01-persistent CSMA。</div></details></li>
     <li><details><summary>CSMA/CD 比 CSMA 改進了什麼？有哪三種狀態？</summary><div class="inner">偵測到碰撞立刻停止傳送（並送 jamming signal）；狀態：contention、transmission、idle。碰撞時能量位準較高。</div></details></li>
