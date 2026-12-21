@@ -6,6 +6,7 @@ const CH = {
   'ch0-lan': 'CH0', 'ch1-csma-cd': 'CH1', 'ch2-1-80211-phy': 'CH2-1', 'ch2-2-80211-mac': 'CH2-2',
   'ch2-3-80211-frame': 'CH2-3', 'ch2-4-80211-dcf': 'CH2-4', 'ch2-5-80211-pcf-mgmt': 'CH2-5',
   'ch3-80211e-qos': 'CH3', 'ch4-random-access': 'CH4',
+  'ch5-80211ax': 'CH5', 'ch6-queueing': 'CH6',
 };
 const secs = {};
 for (const [file, label] of Object.entries(CH)) {

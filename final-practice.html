@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末考練習題</title>
+<meta name="description" content="依期中考的題型（為什麼、流程、能否完全保證、比較、情境＋解法、計算）出的期末英文練習題，範圍 Random Access Analysis、802.11ax、Queueing model 到 p.26，計算題佔一半；每題附中文翻譯、中英關鍵字對照、作答重點、中文詳答、英文作答範例與出處。">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/highlighter.css">
+<script src="assets/js/highlighter.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/exam-refs.js"></script>
+<style>
+  .mq { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin: 16px 0; }
+  .mq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+  .mq-refs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--muted); margin: -2px 0 8px; }
+  .mq-refs a { color: var(--accent, inherit); }
+  .mq-id { font-weight: 700; font-size: 1.05rem; }
+  .mq-pts { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  .chip { font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .chip.x { background: var(--purple-soft); color: var(--purple); border-color: transparent; }
+  .chip.calc { background: var(--orange-soft); color: var(--orange); border-color: transparent; }
+  .chip.past { background: var(--green-soft); color: var(--green); border-color: transparent; }
+  .q-en { font-size: 1.02rem; }
+  .q-en ol, .q-zh ol { padding-left: 1.4em; margin: .3em 0; }
+  .q-zh { color: var(--muted); border-left: 3px solid var(--border); padding-left: 12px; margin-top: 10px; font-size: .95rem; }
+  .kw { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: .86rem; }
+  .kw-label { font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); margin-right: 2px; }
+  .kw-item { border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; background: var(--surface-2); white-space: nowrap; }
+  .kw-item .en { font-family: var(--mono); font-size: .82rem; }
+  .kw-item .zh { color: var(--muted); }
+  .mq details { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  .mq summary { cursor: pointer; color: var(--accent); font-weight: 600; user-select: none; }
+  .ans-en { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  .ans-zh { padding: 2px 2px; }
+  .ans-key { border-left: 3px solid var(--accent); padding: 2px 10px; color: var(--muted); }
+  .ans-label { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; margin: 10px 0 2px; }
+  .src { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+  .mq table { border-collapse: collapse; margin: 8px 0; font-size: .92rem; }
+  .mq th, .mq td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+  .mq th { background: var(--surface-2); }
+  .mq .tbl-scroll { overflow-x: auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .style-tbl td:first-child { white-space: nowrap; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="layout">
+<main>
+  <div class="page-head">
+    <div class="eyebrow">FINAL</div>
+    <h1>📝 期末考練習題</h1>
+    <div class="meta"><span>範圍：Random Access Analysis（CH4）、802.11ax（CH5）、Queueing model 到 p.26（CH6）</span><span>依期中考的題型出題，計算題佔一半</span></div>
+  </div>
+
+  <div class="callout note">這些是<b>練習用的自編題</b>，不是老師的題目。題目照考試的形式用英文出，下面附中文翻譯和這題的<b>中英關鍵字對照</b>；參考答案收在每題的「參考答案」裡，內容依序是作答重點、中文詳答、英文作答範例和講義出處。計算題的數字是自編的，公式和講義上的參數（子載波數、符元長度、GI 等）都取自講義。講義上沒有、依推理補充的內容標成 <span class="sup">補充</span>。</div>
+
+  <h2 id="style">期中考的題型與期末的重點</h2>
+  <div class="tbl-wrap"><table class="style-tbl">
+    <tr><td>為什麼需要</td><td>期中 Q1(a)「為什麼用 CA 不用 CD」：要寫出原因，不是定義。</td></tr>
+    <tr><td>運作流程</td><td>期中 Q1(b)、Q2(b)、Q6(a)：題目點名幾個步驟，就要逐步寫出誰送、送什麼、為什麼。</td></tr>
+    <tr><td>能否完全保證</td><td>期中出了 4 次（Q1c、Q2c、Q3c、Q5d）：答「不能」，再給反例。</td></tr>
+    <tr><td>依面向比較</td><td>期中 Q3(a)、Q6(b)：依題目給的面向（效率、延遲、省電）逐項對照。老師常出並列項目的比較（頻段、Wi-Fi 各代）。</td></tr>
+    <tr><td>情境＋解法</td><td>期中 Q4：給一個場景，要分類、說明問題，再給兩個解法。</td></tr>
+    <tr><td>計算</td><td>期中 Q5：給公式和參數，要算到最後，再解釋結果。期末 CH4、CH6 偏計算，CH6 會出和講義郵局例題同類型的題目。</td></tr>
+  </table></div>
+  <p>題目標籤：<span class="chip x">跨章</span> 跨兩章以上，<span class="chip past">期中題型</span> 和期中某題同類型，<span class="chip calc">計算</span> 計算題。</p>
+
+  <div class="toolbar">
+    <button class="btn" type="button" id="open-all">展開全部答案</button>
+    <button class="btn" type="button" id="close-all">收合全部答案</button>
+  </div>
+
+  <h2 id="part-a">A. 觀念與比較</h2>
+  <div id="qa"></div>
+
+  <h2 id="part-b">B. 機制、情境與「能否保證」</h2>
+  <div id="qb"></div>
+
+  <h2 id="part-c">C. 計算題</h2>
+  <div class="callout tip">常用數值：e<sup>−0.25</sup> = 0.779、e<sup>−0.5</sup> = 0.607、e<sup>−1</sup> = 0.368、e<sup>−2</sup> = 0.135、e<sup>−4</sup> = 0.018。802.11ax 20 MHz：FFT 256 點、資料子載波 234 個、符元 12.8 µs、GI 0.8／1.6／3.2 µs；802.11ac 20 MHz：FFT 64 點、符元 3.2 µs、短 GI 0.4 µs。M/M/1：ρ = λ/μ、L = λ/(μ − λ)、Lq = λ²/[μ(μ − λ)]、W = 1/(μ − λ)、Wq = λ/[μ(μ − λ)]、P<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)。</div>
+  <div id="qc"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+const SRC = s => `<div class="src">📖 出處：${s}</div>`;
+const Q = {
+qa: [
+{
+  id: 'A1', pts: '15%', chips: [['past','期中 Q1c 題型']],
+  k: '小抄 CH4 ①②', sec: ['ch4#vuln', 'ch4#slotted', 'ch4#aloha'],
+  kw: [['vulnerable period','易受干擾期'],['frame time','封包（訊框）時間'],['retransmit','重送'],['random backoff','隨機退避'],['synchronization','同步'],['collision','碰撞']],
+  en: `<ol type="a"><li>Why is the vulnerable period of pure ALOHA 2t, while that of slotted ALOHA is only t? (t is the frame time.) (7%)</li>
+  <li>After a collision, why must a station wait a <i>random</i> time instead of a fixed time before retransmitting? (4%)</li>
+  <li>Can slotted ALOHA completely eliminate collisions? Why? (4%)</li></ol>`,
+  zh: `<ol type="a"><li>為什麼 Pure ALOHA 的易受干擾期是 2t，而 Slotted ALOHA 只有 t？（t 是一個封包的傳送時間）（7%）</li>
+  <li>發生碰撞後，為什麼站台一定要等一段<b>隨機</b>時間再重送，而不是固定時間？（4%）</li>
+  <li>Slotted ALOHA 能完全消除碰撞嗎？為什麼？（4%）</li></ol>`,
+  az: `<p>(a) 要說清楚「誰撞誰」：我的封包從 t₀ 送到 t₀ + t，別的站台在 [t₀ − t, t₀] 開始的封包壓到我的開頭，在 [t₀, t₀ + t] 開始的壓到我的結尾 → 2t。Slotted 只能在 slot 開頭送 → 只有同一個 slot 開始的才會撞 → t。(b) 固定時間會在同一時刻重送，再撞一次。(c) 期中 Q1c 題型：答「不能」＋反例（同一個 slot 有兩個站台要送）。</p>`,
+  zd: `<p><b>(a)</b> 假設我的封包從 t₀ 送到 t₀ + t。在 Pure ALOHA 中，站台有資料就送，不看時間點，所以有兩種封包會撞到我：① 其他站台在 t₀ − t 到 t₀ 之間開始送的封包，那時它還沒送完，會壓到我封包的<b>開頭</b>；② 其他站台在 t₀ 到 t₀ + t 之間開始送的封包，會壓到我封包的<b>結尾</b>。所以只要在這 2t 內有任何別的站台開始送，兩個封包都會毀掉。Slotted ALOHA 把時間切成長度 t 的 slot，所有站台只能在 slot 開頭送。兩個封包要嘛從同一個 slot 開頭開始、完全重疊，要嘛完全錯開，不會有「壓到一半」的情況，所以只有同一個 slot 裡也有別人要送才會撞，易受干擾期縮短成 t。</p>
+  <p><b>(b)</b> 如果撞在一起的兩個站台都固定等同樣的時間，它們會在同一個時刻重送，又撞一次，而且會一直撞下去。各自抽一個隨機數決定等多久，兩個站台的重送時間才有機會錯開。</p>
+  <p><b>(c)</b> 不能。Slotted ALOHA 只是讓碰撞只發生在「同一個 slot 開頭」，送之前仍然不聽通道，也沒有人協調。只要有兩個以上的站台在同一個 slot 都有資料要送，它們就會在 slot 開頭同時送出而碰撞。所以它把易受干擾期減半，最大吞吐量從 18.4% 提高到 36.8%，但碰撞還是會發生；另外它還需要所有站台時間同步。</p>`,
+  ae: `<p><b>(a)</b> Suppose my frame is sent from t₀ to t₀ + t. In pure ALOHA a station sends whenever it has data, so two kinds of frames from other stations collide with mine: (1) a frame that started between t₀ − t and t₀ is still being sent and overlaps the <i>beginning</i> of my frame; (2) a frame that starts between t₀ and t₀ + t overlaps the <i>end</i> of my frame. Any other transmission that starts within this 2t window destroys both frames. In slotted ALOHA, time is divided into slots of length t and stations may start only at the beginning of a slot. Two frames either overlap completely (same slot) or not at all, so a collision happens only if another station sends in the same slot: the vulnerable period is reduced to t.</p>
+  <p><b>(b)</b> If the colliding stations all waited the same fixed time, they would retransmit at the same moment and collide again, possibly forever. A random waiting time lets their retransmissions spread out.</p>
+  <p><b>(c)</b> No. Stations still do not sense the channel and nobody coordinates them. If two or more stations have frames for the same slot, they transmit at the start of that slot and collide. Slotted ALOHA halves the vulnerable period (S<sub>max</sub> rises from 18.4% to 36.8%), but collisions still occur, and it additionally requires time synchronization of all stations.</p>`,
+  src: `Random Access 講義 p.3「碰撞後等隨機時間」、p.15–17（易受干擾期、Pure ALOHA）、p.17–18（Slotted ALOHA）`
+},
+{
+  id: 'A2', pts: '20%', chips: [['x','CH4 × CH2-4'],['past','期中 Q1a 題型']],
+  k: '小抄 CH4 ③④⑤', sec: ['ch4#csma', 'ch4#cd', 'ch4#ca'],
+  kw: [['carrier sense','載波感測'],['persistence','堅持程度'],['propagation delay','傳播延遲'],['collision detection','碰撞偵測'],['collision avoidance','碰撞避免'],['jam signal','擾亂訊號'],['contention window','競爭視窗']],
+  en: `<ol type="a"><li>Compare 1-persistent, nonpersistent and p-persistent CSMA: what does a station do when the channel is busy, and when it becomes idle? What is the trade-off? (8%)</li>
+  <li>CSMA senses the channel before sending. Why can collisions still happen? (4%)</li>
+  <li>Why does Ethernet use CSMA/CD, but Wi-Fi uses CSMA/CA? How does CSMA/CA find out whether a collision happened? (8%)</li></ol>`,
+  zh: `<ol type="a"><li>比較 1-persistent、Nonpersistent、p-persistent CSMA：通道忙碌時站台怎麼做？通道變閒時又怎麼做？三者的取捨是什麼？（8%）</li>
+  <li>CSMA 送之前會先聽通道，為什麼還是會碰撞？（4%）</li>
+  <li>為什麼乙太網路用 CSMA/CD，Wi-Fi 卻用 CSMA/CA？CSMA/CA 怎麼知道有沒有碰撞？（8%）</li></ol>`,
+  az: `<p>(a) 三列 × 兩欄（忙時／閒時）＋取捨：碰撞少 ↔ 延遲大。(b) 傳播延遲：別人的訊號還沒到，我以為通道閒。(c) 期中 Q1a 只拿 3/5，少的是原因：自己發射的訊號遠強過收到的訊號，聽不出碰撞；碰撞發生在接收端。CA 靠 ACK 判斷。</p>`,
+  zd: `<p><b>(a)</b></p>
+  <div class="tbl-scroll"><table>
+  <tr><th></th><th>通道忙碌時</th><th>通道變閒時</th><th>特性</th></tr>
+  <tr><td>1-persistent</td><td>一直聽，守著通道</td><td>立刻送（機率 1）</td><td>延遲最小；但有好幾個站台同時在等時，通道一閒就一起送 → 一定撞</td></tr>
+  <tr><td>Nonpersistent</td><td>不守著，隨機等一段時間再回來聽</td><td>立刻送</td><td>大家回來的時間不一樣，碰撞少；但通道空了可能沒人在聽，浪費時間、延遲大</td></tr>
+  <tr><td>p-persistent</td><td>一直聽</td><td>以機率 p 送；以 1 − p 等下一個 slot 再決定</td><td>介於兩者之間：p 越小越不容易撞，但平均要等 1/p 個 slot，延遲越大</td></tr>
+  </table></div>
+  <p>取捨：越「不急著送」，同時送的機會越小、高負載時吞吐量越高，但延遲越大。講義 p.24 的最大吞吐量由低到高：1-persistent ＜ 0.5-persistent ＜ 0.1-persistent ＜ Nonpersistent ≈ 0.01-persistent。</p>
+  <p><b>(b)</b> 因為訊號傳過去需要時間（傳播延遲）。A 開始送之後，A 的訊號要過一段傳播時間才會到 B；在這之前 B 聽起來通道還是閒的，如果 B 也有資料要送，就會開始送，兩個封包就撞了。傳播時間相對於封包長度越長，這種情況越常發生。另外 1-persistent 時，多個站台同時在等，通道一閒就一起送，也會撞。</p>
+  <p><b>(c)</b> 乙太網路可以<b>邊送邊聽</b>：站台在線上偵測到能量突然變高，就知道撞了，立刻停止並送 jam 訊號，浪費的時間從整個封包縮短到「偵測到碰撞為止」。無線做不到：自己發射的訊號遠比遠方傳來的訊號強，會蓋過別人的訊號，所以邊送邊聽也聽不出有沒有撞；而且碰撞是發生在<b>接收端</b>，傳送端附近可能根本感覺不到。既然偵測不到，Wi-Fi 就改成<b>事先避免</b>：通道閒了先等 IFS，再隨機等 R 個 slot（通道變忙就暫停倒數），數到 0 才送。至於有沒有撞，靠<b>接收端回 ACK</b> 判斷：送完等一段 time-out，沒收到 ACK 就當作撞了，失敗次數 K 加 1、競爭視窗加倍再試。</p>`,
+  ae: `<p><b>(a)</b> 1-persistent: while busy, the station keeps sensing; when idle, it sends immediately (probability 1). Delay is small, but several waiting stations all send at the moment the channel becomes idle and collide. Nonpersistent: while busy, the station does not keep sensing; it waits a random time and senses again; when idle it sends. Collisions are rare, but the channel may stay idle while nobody is listening, so delay is large. p-persistent: while busy it keeps sensing; when idle it sends with probability p, otherwise (1 − p) it waits for the next slot and decides again. A smaller p gives fewer collisions but a longer average wait (1/p slots). The trade-off is collisions vs. delay; the maximum throughput increases in the order 1-persistent &lt; 0.5-persistent &lt; 0.1-persistent &lt; nonpersistent ≈ 0.01-persistent.</p>
+  <p><b>(b)</b> Because of propagation delay. After A starts sending, its signal needs some time to reach B. Before it arrives, B still senses an idle channel; if B has data, it starts sending too, and the frames collide. The longer the propagation delay relative to the frame time, the more often this happens. With 1-persistent CSMA, several waiting stations also send together when the channel becomes idle.</p>
+  <p><b>(c)</b> An Ethernet station can listen while transmitting: when it detects a sudden increase of energy on the cable, it knows a collision happened, stops at once and sends a jam signal, so only the time until detection is wasted. A wireless station cannot do this: its own transmitted signal is much stronger than the signals arriving from far away, so it cannot hear a collision; moreover, the collision happens at the receiver, which the sender may not sense at all. So Wi-Fi <i>avoids</i> collisions instead: after the channel is idle it waits an IFS, then waits a random number R of slots (the countdown is frozen while the channel is busy), and transmits when the counter reaches 0. A collision is detected only by the missing ACK: if no ACK arrives before the time-out, the station assumes a collision, increments K and doubles the contention window.</p>`,
+  src: `Random Access 講義 p.19–24（CSMA 與三種 persistence、吞吐量比較）、p.25–28（CSMA/CD）、p.29–30（CSMA/CA）`
+},
+{
+  id: 'A3', pts: '15%', chips: [['past','期中 Q3a 題型']],
+  k: '小抄 CH5 總綱・比較', sec: ['ch5#overview', 'ch5#ofdma', 'ch5#mumimo'],
+  kw: [['dense deployment','密集部署'],['overlapping BSS (OBSS)','重疊的鄰居 BSS'],['resource unit (RU)','資源單位'],['overhead','額外開銷'],['spatial stream','空間串流'],['capacity','容量'],['efficiency','效率']],
+  en: `<ol type="a"><li>Why does the throughput of 802.11ac hit a bottleneck when the access density is high? What is the main goal of 802.11ax? (5%)</li>
+  <li>Compare OFDM and OFDMA. Why is OFDMA better for small packets? (5%)</li>
+  <li>Compare MU-MIMO and OFDMA: how are users separated, what traffic is each suitable for, and what does each improve? (5%)</li></ol>`,
+  zh: `<ol type="a"><li>為什麼存取密度變高時，802.11ac 的吞吐量會碰到瓶頸？802.11ax 的主要目標是什麼？（5%）</li>
+  <li>比較 OFDM 與 OFDMA。為什麼 OFDMA 比較適合小封包？（5%）</li>
+  <li>比較 MU-MIMO 與 OFDMA：怎麼把多個使用者分開？各適合什麼流量？各提升什麼？（5%）</li></ol>`,
+  az: `<p>(a) 兩個瓶頸：EDCA 大家各自搶（人越多越撞）、OBSS 互相干擾互相讓；目標是密集環境「每個站台的平均吞吐量」×4，不是單一裝置的最高速率。(b) 固定開銷誰付：OFDM 每個小封包付一次，OFDMA 多人分攤。(c) 空間 vs 頻率；大封包 vs 小封包；容量 vs 效率；兩者互補。</p>`,
+  zd: `<p><b>(a)</b> 11ac 能提供很大的頻寬，但人一多就卡在兩個地方：① 存取方式是 EDCA（CSMA/CA），每個站台都要自己去競爭通道，站台越多，碰撞越多、退避越久；② 同一個頻道、範圍重疊的鄰居 BSS（OBSS）會互相干擾，聽到對方在傳就互相讓，大家輪流用一個頻道。11ax 的目標是在密集環境中讓<b>每個站台的平均吞吐量</b>提高 4 倍以上，而不是拼單一裝置的最高速率。</p>
+  <p><b>(b)</b> OFDM 一次傳輸時，整個頻道的所有子載波都給同一個站台，站台之間靠 CSMA 輪流用。OFDMA 把子載波分組成 RU，一次傳輸可以把不同的 RU 分給不同的站台，多個站台同時傳。小封包（上行有超過 80% 的封包小於 100 bytes）在 OFDM 下也要佔用整個頻道，而且每個封包都要付一次固定開銷（搶通道、IFS、前導、ACK）；在 OFDMA 下，一次搶到通道（一個 TXOP）就能服務好幾個站台，固定開銷由大家分攤，小封包也不用各自去搶通道，延遲和抖動都比較低。</p>
+  <p><b>(c)</b></p>
+  <div class="tbl-scroll"><table>
+  <tr><th></th><th>MU-MIMO</th><th>OFDMA</th></tr>
+  <tr><td>怎麼分人</td><td>用多天線形成不同的空間串流</td><td>把頻道切成 RU（不同頻率）</td></tr>
+  <tr><td>適合</td><td>大封包、需要高頻寬的應用（例如影片）</td><td>小封包、要求低延遲的應用（例如 IoT、語音）</td></tr>
+  <tr><td>提升</td><td>容量、每個使用者的速度</td><td>效率、降低延遲</td></tr>
+  <tr><td>比喻（講義）</td><td>好幾台卡車同時出發，各載一個人的貨</td><td>一台卡車載好幾個人的貨（共乘）</td></tr>
+  </table></div>
+  <p>兩者是互補的，依應用類型選用。</p>`,
+  ae: `<p><b>(a)</b> 802.11ac offers high bandwidth, but with many stations two things limit throughput: (1) channel access is EDCA (CSMA/CA), so every station contends by itself; more stations mean more collisions and longer backoff; (2) overlapping BSSs on the same channel interfere with each other and defer to each other. The goal of 802.11ax is to improve the <i>average throughput per station</i> in dense deployments by at least 4×, not the peak rate of a single device.</p>
+  <p><b>(b)</b> In OFDM one transmission uses all subcarriers of the channel for a single station; stations take turns via CSMA. In OFDMA the subcarriers are grouped into resource units (RUs), and different RUs are assigned to different stations in the same transmission. Small packets (over 80% of uplink packets are smaller than 100 bytes) would otherwise occupy the whole channel and each pay the fixed overhead (contention, IFS, preamble, ACK). With OFDMA one TXOP serves several stations, the overhead is shared, and small packets do not need separate contention, so delay and jitter are lower.</p>
+  <p><b>(c)</b> MU-MIMO separates users by spatial streams (multiple antennas); OFDMA separates them by frequency (RUs). MU-MIMO suits large packets and high-bandwidth applications and increases capacity and per-user speed; OFDMA suits small packets and low-latency applications and increases efficiency and reduces latency. They are complementary.</p>`,
+  src: `802.11ax 講義 p.17（11ac 的瓶頸）、p.30（小封包統計）、p.39–42（OFDMA 與優缺點）、p.65（4 倍）、p.67–68（MU-MIMO vs OFDMA）`
+},
+{
+  id: 'A4', pts: '10%', chips: [['x','CH2-1 × CH5']],
+  k: '小抄 CH5 比較', sec: ['ch5#history', 'ch5#iot', 'ch5#summary'],
+  kw: [['frequency band','頻段'],['non-overlapping channel','不重疊頻道'],['channel bonding','頻道綁定'],['coverage','涵蓋範圍'],['penetration','穿透力'],['backward compatible','向後相容'],['peak rate','峰值速率']],
+  en: `<ol type="a"><li>Compare the 2.4 GHz, 5 GHz and 6 GHz bands in terms of available bandwidth, interference and coverage. (5%)</li>
+  <li>Compare 802.11n, 802.11ac and 802.11ax: what are their key technologies and what does each generation try to optimize? (5%)</li></ol>`,
+  zh: `<ol type="a"><li>從可用頻寬、干擾、涵蓋範圍比較 2.4 GHz、5 GHz、6 GHz 三個頻段。（5%）</li>
+  <li>比較 802.11n、802.11ac、802.11ax：各自的關鍵技術是什麼？每一代想要最佳化的是什麼？（5%）</li></ol>`,
+  az: `<p>並列比較題：先寫共通規律（頻率越高 → 頻寬多、干擾少，但傳得近、難穿牆），再逐一寫三個頻段的特點。(b) 抓住「ac 追單一裝置最高速率、ax 追密集環境效率」這條對照線。</p>`,
+  zd: `<p><b>(a)</b> 共通規律：頻率越高，可用的頻寬越多、干擾越少，但訊號傳得越近、越難穿牆。</p>
+  <div class="tbl-scroll"><table>
+  <tr><th></th><th>2.4 GHz</th><th>5 GHz</th><th>6 GHz</th></tr>
+  <tr><td>頻寬／頻道</td><td>只有 3 個不重疊的頻道</td><td>頻道多，可以綁成寬頻道</td><td>多出約 1.2 GHz（7 個 160 MHz 頻道）</td></tr>
+  <tr><td>干擾</td><td>最擠：還有微波爐、藍牙</td><td>較少</td><td>最少，只有 Wi-Fi 6E 以後的裝置能用</td></tr>
+  <tr><td>涵蓋</td><td>最遠、最能穿牆</td><td>中等</td><td>最近</td></tr>
+  </table></div>
+  <p>11ac 只用 5 GHz，11ax 加回 2.4 GHz，Wi-Fi 6E 再加入 6 GHz；AP 用 5 GHz 的 Beacon 告訴站台有 6 GHz 可用。</p>
+  <p><b>(b)</b> 802.11n（Wi-Fi 4）：MIMO、40 MHz 頻道。802.11ac（Wi-Fi 5）：160 MHz、256-QAM、下行 MU-MIMO，追求<b>單一裝置的最高速率</b>。802.11ax（Wi-Fi 6）：OFDMA、上行 MU-MIMO、BSS Color、TWT、1024-QAM，追求<b>密集環境的效率</b>（每個站台的平均吞吐量），而且向後相容 a/b/g/n/ac。</p>`,
+  ae: `<p><b>(a)</b> In general, the higher the frequency, the more bandwidth is available and the less interference there is, but the shorter the range and the poorer the wall penetration. 2.4 GHz has only three non-overlapping channels and is shared with microwave ovens and Bluetooth, but has the best coverage. 5 GHz has many channels that can be bonded into wide channels. 6 GHz adds about 1.2 GHz (seven 160 MHz channels) with the least interference, usable only by Wi-Fi 6E devices, and has the shortest range. 802.11ac uses only 5 GHz; 802.11ax adds 2.4 GHz again; Wi-Fi 6E adds 6 GHz.</p>
+  <p><b>(b)</b> 802.11n (Wi-Fi 4): MIMO, 40 MHz channels. 802.11ac (Wi-Fi 5): 160 MHz, 256-QAM, downlink MU-MIMO, aiming at the highest peak rate of a single device. 802.11ax (Wi-Fi 6): OFDMA, uplink MU-MIMO, BSS Color, TWT and 1024-QAM, aiming at efficiency in dense environments (average throughput per station), while remaining backward compatible with a/b/g/n/ac.</p>`,
+  src: `802.11ax 講義 p.20–24（技術總覽、11ac vs 11ax 比較表）、p.88–93（6 GHz）`
+}
+],
+qb: [
+{
+  id: 'B1', pts: '15%', chips: [['past','期中 Q1b 題型']],
+  k: '小抄 CH5 ③', sec: ['ch5#dlul', 'ch5#mumimo'],
+  kw: [['uplink (UL)','上行'],['downlink (DL)','下行'],['Trigger Frame','觸發訊框'],['Multi-STA Block Ack','多站台區塊確認'],['transmit power','發射功率'],['polling','輪詢']],
+  en: `<ol type="a"><li>Downlink OFDMA is simple, but uplink OFDMA needs a Trigger Frame. Why? (4%)</li>
+  <li>Describe the UL OFDMA procedure: what does the Trigger Frame specify, and how are the uplink frames acknowledged? (7%)</li>
+  <li>Compare the Trigger-based access with DCF and PCF. (4%)</li></ol>`,
+  zh: `<ol type="a"><li>下行 OFDMA 很簡單，但上行 OFDMA 需要 Trigger Frame，為什麼？（4%）</li>
+  <li>說明上行 OFDMA 的流程：Trigger Frame 指定了哪些內容？上行的訊框怎麼確認？（7%）</li>
+  <li>比較 Trigger 方式與 DCF、PCF。（4%）</li></ol>`,
+  az: `<p>(a) 下行是 AP 自己分、自己送；上行是好幾個站台要一起送，站台不知道什麼時候送、用哪塊 RU，訊號還要對齊。(b) 逐步寫：TF（RU、功率、長度）→ SIFS 後同時上傳 → Multi-STA BA。(c) DCF 各自搶、PCF 一次點一個、TF 一次點多個。</p>`,
+  zd: `<p><b>(a)</b> 下行時，資料都在 AP 手上，AP 自己決定 RU 怎麼分、自己一次送出，所以很簡單。上行時要由好幾個站台一起送，但站台不知道什麼時候開始送，也不知道該用哪一塊 RU；而且好幾個站台的訊號要同時到達 AP、頻率對準、強度差不多，AP 才能一起收。所以需要 AP 先送一個 Trigger Frame 來指揮。</p>
+  <p><b>(b)</b> ① AP 取得通道後送出 <b>Trigger Frame</b>，指定這次參與的站台、每個站台用哪一塊 RU、用多大的發射功率、上傳的長度（傳多久）。② 被指定的站台在 Trigger Frame 之後隔一個 SIFS，<b>同時</b>用各自的 RU 上傳資料。③ AP 收完後回一個 <b>Multi-STA Block Ack</b>，一次確認所有站台的資料，不用一個一個回 ACK。</p>
+  <p><b>(c)</b> DCF：每個站台各自競爭通道，一次只有一個站台在送，站台多時碰撞多。PCF：AP 輪詢，不會碰撞，但一次只點名一個站台。Trigger：AP 一次點名好幾個站台同時上傳，不用競爭、不會碰撞，又能分攤固定開銷。限制是多個站台的訊號要在時間、頻率、功率上對齊，比下行難。</p>`,
+  ae: `<p><b>(a)</b> In the downlink all data is at the AP, which assigns RUs and transmits by itself. In the uplink several stations must transmit together, but they do not know when to start or which RU to use, and their signals must arrive at the AP at the same time, aligned in frequency and with similar power. Therefore the AP must coordinate them with a Trigger Frame.</p>
+  <p><b>(b)</b> (1) After gaining the channel, the AP sends a <b>Trigger Frame</b> that specifies the participating stations, the RU of each station, its transmit power and the length (duration) of the uplink transmission. (2) A SIFS after the Trigger Frame, the stations transmit <b>simultaneously</b> on their RUs. (3) The AP replies with one <b>Multi-STA Block Ack</b> that acknowledges all stations at once.</p>
+  <p><b>(c)</b> In DCF every station contends on its own and only one transmits at a time, so collisions increase with the number of stations. In PCF the AP polls one station at a time without collisions. With Trigger-based access the AP schedules several stations at once, without contention and collisions, and the overhead is shared. The cost is that the uplink signals must be aligned in time, frequency and power, which is harder than in the downlink.</p>`,
+  src: `802.11ax 講義 p.47–50（DL OFDMA、UL OFDMA 與 Trigger Frame）、p.64（Multi-STA BlockAck）`
+},
+{
+  id: 'B2', pts: '15%', chips: [['past','期中 Q3c 題型'],['x','CH4 × CH5']],
+  k: '小抄 CH5 ④', sec: ['ch5#uora', 'ch4#slotted'],
+  kw: [['random access','隨機存取'],['associated / unassociated station','已關聯／未關聯站台'],['OFDMA backoff counter (OBO)','OFDMA 退避計數器'],['OFDMA contention window (OCW)','OFDMA 競爭視窗'],['listen-before-talk (LBT)','先聽再說'],['buffer status report (BSR)','緩衝狀態回報']],
+  en: `<ol type="a"><li>When does the AP need UL OFDMA random access (UORA)? (4%)</li>
+  <li>Explain how a station uses OBO and OCW to access a random-access RU. (6%)</li>
+  <li>Can UORA avoid collisions completely? Why is it compared to ALOHA, and how can its weakness be reduced? (5%)</li></ol>`,
+  zh: `<ol type="a"><li>AP 什麼時候需要上行 OFDMA 隨機存取（UORA）？（4%）</li>
+  <li>說明站台怎麼用 OBO 與 OCW 存取隨機存取的 RU。（6%）</li>
+  <li>UORA 能完全避免碰撞嗎？為什麼講義把它比作 ALOHA？怎麼減輕它的缺點？（5%）</li></ol>`,
+  az: `<p>(a) AP 不知道誰有資料（未關聯、剛醒來）。(b) OBO 每收到一個 TF 減掉可用的隨機 RU 數，≤ 0 就隨機挑一塊送；失敗 OCW 加倍。(c) 「不能」＋反例（兩站挑到同一塊 RU）；沒有 LBT → 像多頻道 ALOHA；解法：只送 BSR／管理訊框、分組。</p>`,
+  zd: `<p><b>(a)</b> 排程式的上行 OFDMA 要 AP 先知道每個站台的緩衝狀態（佇列裡還有多少資料）才能分 RU。但有些站台 AP 不知道它們有資料，例如還沒關聯的站台，或大量站台剛從省電模式醒來。這時 AP 在 Trigger Frame 裡留一些不指定給任何站台的 RU，讓站台隨機搶：AID 0 的 RU 給已關聯的站台搶，AID 2045 的 RU 給未關聯的站台搶。</p>
+  <p><b>(b)</b> 每個站台從 0 到 OCW 之間隨機選一個 OBO。每收到一個 Trigger Frame，站台就把 OBO 減掉這個 Trigger Frame 裡<b>自己可以用</b>的隨機存取 RU 數。減到 0（或以下）時，就從這些 RU 裡隨機挑一塊送出；還沒到 0 就等下一個 Trigger Frame。送失敗（沒有被確認）就把 OCW 加倍再重選，和 DCF 的 CW 類似。</p>
+  <p><b>(c)</b> 不能。兩個站台在同一輪都把 OBO 減到 0，又剛好隨機挑到同一塊 RU，就會碰撞。UORA 送之前不先聽通道（沒有 LBT），有資料、計數到了就在挑到的 RU 上送，就像在多個頻道上同時跑 ALOHA，而 ALOHA 的吞吐量比 CSMA 低。解法：① 不要用 UORA 送資料，只用它送很短的 Buffer Status Report（告訴 AP 自己有多少資料）或管理訊框，之後由 AP 用排程的 RU 收資料；② 把站台分組，減少同時搶的站台數。</p>`,
+  ae: `<p><b>(a)</b> Scheduled UL OFDMA requires the AP to know the buffer status of each station. The AP does not know it, e.g., for unassociated stations or when many stations wake up from power save. Then the AP describes some RUs in the Trigger Frame that are not assigned to any station: AID 0 RUs for associated stations and AID 2045 RUs for unassociated stations.</p>
+  <p><b>(b)</b> A station draws an OBO between 0 and OCW. On every Trigger Frame it decrements its OBO by the number of random-access RUs it is eligible for. When the OBO reaches 0 (or below), it picks one of these RUs at random and transmits; otherwise it waits for the next Trigger Frame. If the transmission fails, OCW is doubled (binary exponential), like CW in DCF.</p>
+  <p><b>(c)</b> No. Two stations whose OBO reaches 0 in the same round may pick the same RU and collide. There is no listen-before-talk, so UORA behaves like multi-channel ALOHA in the frequency domain, and ALOHA has lower throughput than CSMA. Remedies: (1) do not send data with UORA; use it only for short Buffer Status Reports or management frames and then let the AP schedule RUs; (2) divide stations into groups so that fewer contend at the same time.</p>`,
+  src: `802.11ax 講義 p.51–52（UORA、AID 0／2045、OBO 例子）；Random Access 講義 p.17–24（ALOHA vs CSMA 吞吐量）`
+},
+{
+  id: 'B3', pts: '20%', chips: [['past','期中 Q2c 題型'],['x','CH2-4 × CH5']],
+  k: '小抄 CH5 ⑥⑦', sec: ['ch5#color', 'ch5#sr'],
+  kw: [['BSS color','BSS 顏色'],['intra-BSS / inter-BSS frame','自己／鄰居 BSS 的訊框'],['dual NAV','雙 NAV'],['color collision','顏色衝突'],['exposed terminal','暴露終端'],['spatial reuse (SR)','空間重用'],['OBSS_PD threshold','OBSS 前導偵測門檻']],
+  en: `<ol type="a"><li>What is BSS color? How does a station use it when it receives a frame, and why does 802.11ax keep two NAVs? (7%)</li>
+  <li>What happens if two neighboring BSSs choose the same color? How is it solved? (4%)</li>
+  <li>Explain how spatial reuse (OBSS_PD-based SR) solves the exposed terminal problem. Why must the transmit power be reduced when the OBSS_PD threshold is raised? (6%)</li>
+  <li>Can SR guarantee that the neighboring BSS is never interfered with? (3%)</li></ol>`,
+  zh: `<ol type="a"><li>BSS color 是什麼？站台收到訊框時怎麼用它？為什麼 802.11ax 要保留兩個 NAV？（7%）</li>
+  <li>如果兩個鄰居 BSS 選到同一個顏色會怎樣？怎麼解決？（4%）</li>
+  <li>說明空間重用（OBSS_PD-based SR）怎麼解決暴露終端問題。為什麼 OBSS_PD 門檻調高時，發射功率要調低？（6%）</li>
+  <li>SR 能保證完全不干擾到鄰居 BSS 嗎？（3%）</li></ol>`,
+  az: `<p>(a) 同色＝intra、異色＝inter；只看前導就能分辨、異色可以不收（省電）；兩個 NAV 分開記，鄰居的不會蓋掉自己的。(b) 顏色衝突 → AP 偵測或站台回報 → 換色並公告。(c) 異色且低於 OBSS_PD → 當作閒、降功率照傳；門檻調高 → 功率調低。(d) 「不能」：只是降低機率；隱藏節點仍靠 RTS/CTS。</p>`,
+  zd: `<p><b>(a)</b> BSS color 是每個 BSS 的數字識別碼，放在 PHY 前導裡（HE-SIG-A <span class="sup">補充</span>）。站台收到訊框時，只要解出前導就能比對顏色：和自己關聯的 AP 同色就是 <b>intra-BSS</b> 訊框（自己 BSS 的），異色就是 <b>inter-BSS</b> 訊框（鄰居的）。不用解完整個 MAC 訊框就能判斷，鄰居的訊框可以不收，省電。兩個 NAV：自己 BSS 的預約記在 Intra-BSS NAV，鄰居的預約記在 Basic NAV。分開記的好處是鄰居的預約（或鄰居提早結束預約的 CF-End <span class="sup">補充</span>）不會蓋掉自己 BSS 的預約；講義寫的好處是減少需要做載波感測的次數，降低耗電。例：自己 BSS 的 RTS Duration 200 µs、鄰居的 125 µs，站台記成 Intra-BSS NAV = 200 µs、Basic NAV = 125 µs。</p>
+  <p><b>(b)</b> 同色時站台會把鄰居的訊框誤認為自己 BSS 的，顏色就失去分辨的作用。解法：AP 自己偵測到 OBSS 用同樣的顏色，或已關聯的站台送 color collision report 回報 → AP 選一個新顏色 → 用 BSS color change announcement 訊框（也可以放在 beacon、probe response 裡）通知所有站台，倒數後一起換色。</p>
+  <p><b>(c)</b> 暴露終端：站台聽到鄰居 BSS 在傳，就判定通道忙而不敢傳；但其實它送了也不會干擾到鄰居的接收端，白白浪費一次傳輸機會。SR 的做法：收到的是<b>異色</b>（鄰居）的訊號，而且強度低於 OBSS_PD 門檻（可在 −82 dBm 到 −62 dBm 之間調），就把通道當作閒的，<b>降低自己的發射功率</b>照樣傳，兩個 BSS 就能同時傳。門檻調越高，代表連比較強（比較近）的鄰居訊號都忽略；這時鄰居離自己比較近，自己用原本的功率送很可能干擾到鄰居的接收端，所以發射功率要相對調低。</p>
+  <p><b>(d)</b> 不能。SR 只是依收到的訊號強度推測「同時傳應該不會傷害對方」，再用降功率減少干擾，並不保證鄰居的接收端完全不受影響。而且 SR 只處理暴露終端，隱藏節點（彼此聽不到）的問題還是要靠 RTS/CTS。</p>`,
+  ae: `<p><b>(a)</b> BSS color is a numeric identifier of a BSS carried in the PHY preamble (HE-SIG-A). After decoding only the preamble, a station knows whether a frame is <b>intra-BSS</b> (same color as its own AP) or <b>inter-BSS</b> (different color). It can then stop receiving frames of neighbors and save power. With two NAVs, the reservations of its own BSS are kept in the Intra-BSS NAV and those of neighbors in the Basic NAV, so a neighbor's reservation (or its CF-End) cannot overwrite the reservation of its own BSS; it also reduces carrier sensing and power consumption. E.g., RTS Duration 200 µs in its own BSS and 125 µs from a neighbor give Intra-BSS NAV = 200 µs and Basic NAV = 125 µs.</p>
+  <p><b>(b)</b> With the same color, a station mistakes the neighbor's frames for its own BSS, and the color no longer separates them (color collision). The AP detects it by itself or from a color collision report sent by an associated station, chooses a new color and announces it with a BSS color change announcement frame (optionally also in beacons and probe responses); all stations switch after a countdown.</p>
+  <p><b>(c)</b> Exposed terminal: a station that hears a neighbor BSS treats the channel as busy and defers, although its transmission would not disturb the neighbor's receiver. With OBSS_PD-based SR, if the received signal is inter-BSS (different color) and weaker than the OBSS_PD threshold (adjustable between −82 dBm and −62 dBm), the station treats the channel as idle and transmits with <b>reduced power</b>, so both BSSs transmit at the same time. A higher threshold means ignoring stronger, i.e. closer, neighbors; transmitting at full power would then likely interfere with the neighbor's receiver, so the transmit power must be lowered accordingly.</p>
+  <p><b>(d)</b> No. SR only estimates from the received power that a concurrent transmission should not harm the neighbor and lowers the power to reduce interference; it gives no guarantee. Hidden nodes (stations that cannot hear each other) still need RTS/CTS.</p>`,
+  src: `802.11ax 講義 p.70–76（BSS Color、顏色衝突、Dual NAVs）、p.78–82（Spatial Reuse、OBSS_PD −82～−62 dBm）`
+},
+{
+  id: 'B4', pts: '10%', chips: [['past','期中 Q6 題型'],['x','CH2-5 × CH5']],
+  k: '小抄 CH5 ⑧', sec: ['ch5#twt', 'ch2-5#ps'],
+  kw: [['target wake time (TWT)','目標喚醒時間'],['power save mode (PSM)','省電模式'],['traffic indication map (TIM)','流量指示圖'],['PS-Poll','省電輪詢'],['individual / broadcast TWT','個別／廣播 TWT'],['battery life','電池壽命']],
+  en: `<ol type="a"><li>Describe how TWT works, including individual TWT and broadcast TWT. (4%)</li>
+  <li>Compared with the legacy PSM, how does TWT save more power and reduce contention? What is its drawback? (6%)</li></ol>`,
+  zh: `<ol type="a"><li>說明 TWT 怎麼運作，包含 Individual TWT 和 Broadcast TWT。（4%）</li>
+  <li>和傳統 PSM 比，TWT 在哪裡更省電、怎麼減少競爭？缺點是什麼？（6%）</li></ol>`,
+  az: `<p>期中 Q6 空白就是因為沒寫出「誰送什麼」。(a) 約好醒來時間 → 其他時間睡 → 醒來等 TF。(b) 依面向對照：省電（不用每個 Beacon 醒來看 TIM、不用一筆一筆 PS-Poll）、競爭（錯開醒來）；缺點：延遲不保證。</p>`,
+  zd: `<p><b>(a)</b> 站台和 AP 事先約好醒來的時間，其他時間都在睡覺。<b>Individual TWT</b>：站台自己跟 AP 個別協商醒來的時間。<b>Broadcast TWT</b>：AP 在 Beacon 裡公布一組醒來的時間，讓一群站台照著醒來。到了約好的時間，站台醒來，等 AP 送 Trigger Frame 再傳資料，傳完就回去睡。</p>
+  <p><b>(b)</b> 傳統 PSM：站台要在每個（或每幾個）Beacon 醒來讀 TIM，看 AP 有沒有幫它緩衝資料；有的話要送 PS-Poll，一次只能取回一筆資料，還有資料（More Data＝1）就要再送一次 PS-Poll。TWT 比 PSM 好在：① <b>省電</b>：只在約好的時間醒來，不用每個 Beacon 都醒來看 TIM，也不用一筆一筆送 PS-Poll，可以睡更久；② <b>減少競爭</b>：AP 把不同站台的醒來時間錯開，同一時間醒著搶通道的站台變少，碰撞也少，而且醒來後是等 AP 的 Trigger Frame 安排上傳。缺點：資料要等到約好的醒來時間才能傳，延遲不保證，不適合延遲很敏感的應用。適合用電池、資料量小的 IoT 裝置。</p>`,
+  ae: `<p><b>(a)</b> A station and the AP agree in advance on the times when the station will be awake; it sleeps the rest of the time. With <b>individual TWT</b> a station negotiates its own wake times with the AP; with <b>broadcast TWT</b> the AP announces a schedule in the beacon for a group of stations. At the agreed time the station wakes up, waits for the AP's Trigger Frame, transmits, and goes back to sleep.</p>
+  <p><b>(b)</b> In legacy PSM a station must wake up for every (or every few) beacon to read the TIM; if the AP has buffered data it sends a PS-Poll, retrieves one frame, and repeats while More Data = 1. TWT is better: (1) power: the station wakes only at the agreed times, with no TIM checks at every beacon and no per-frame PS-Polls, so it sleeps longer; (2) contention: the AP staggers the wake times, so fewer stations are awake and contending at once, and uplink is scheduled by Trigger Frames. Drawback: data must wait until the next agreed wake time, so delay is not guaranteed. It suits battery-powered IoT devices with little traffic.</p>`,
+  src: `802.11ax 講義 p.86–87（TWT）、p.21（TWT 減少醒來時間）；2-5 講義 p.18–22（PSM、TIM、PS-Poll）`
+},
+{
+  id: 'B5', pts: '15%', chips: [['past','期中 Q4 題型']],
+  k: '小抄 CH5 比較・情境', sec: ['ch5#overview', 'ch5#iot', 'ch5#symbol'],
+  kw: [['high-density scenario','高密度場景'],['IoT device','物聯網裝置'],['20 MHz-only device','只支援 20 MHz 的裝置'],['outdoor','戶外'],['dual carrier modulation (DCM)','雙載波調變'],['guard interval (GI)','保護區間']],
+  en: `For each scenario, choose suitable 802.11ax features and explain why. (15%)
+  <ol type="a"><li>A stadium with thousands of users and many overlapping APs.</li>
+  <li>A factory with many battery-powered IoT sensors sending small reports.</li>
+  <li>A living room streaming 4K video and VR close to the AP.</li>
+  <li>An outdoor deployment with long multipath delay.</li></ol>`,
+  zh: `針對每個場景，選出合適的 802.11ax 技術並說明理由。（15%）
+  <ol type="a"><li>有上千名使用者、許多 AP 範圍重疊的體育館。</li>
+  <li>有大量用電池、只送小量回報的 IoT 感測器的工廠。</li>
+  <li>靠近 AP、要串流 4K 影片和 VR 的客廳。</li>
+  <li>多路徑延遲很長的戶外部署。</li></ol>`,
+  az: `<p>情境題要「技術 → 解決了這個場景的什麼問題」，不要只列名字。(a) OFDMA＋BSS Color＋SR；(b) 小 RU＋TWT＋20 MHz-only；(c) MU-MIMO＋1024-QAM（要離 AP 近）；(d) 長 GI＋DCM。</p>`,
+  zd: `<p><b>(a) 體育館</b>：<b>OFDMA</b> 一次搶到通道就分 RU 給多個站台，固定開銷大家分攤，人多時不用每個人各自去搶；<b>BSS Color＋Spatial Reuse</b> 讓站台分辨鄰居 AP 的訊號，鄰居訊號夠弱就降功率照傳，重疊的 BSS 可以同時傳，不用互相讓。</p>
+  <p><b>(b) IoT 工廠</b>：資料小，用<b>小 RU</b>（例如 26-tone，約 2 MHz）就夠，一次可以服務很多感測器；<b>TWT</b> 讓感測器只在約好的時間醒來，其他時間睡覺，延長電池壽命，錯開醒來也減少競爭；<b>20 MHz-only 裝置</b>只需要支援 20 MHz，硬體簡單、便宜、省電。</p>
+  <p><b>(c) 4K／VR</b>：需要大頻寬，用 <b>MU-MIMO</b> 以空間串流同時送給多個裝置，提高容量；靠近 AP、訊號好，可以用 <b>1024-QAM</b>，每個子載波一次送 10 bits，比 256-QAM 多 25%。1024-QAM 要很高的 SNR，所以只有離 AP 近才用得上。</p>
+  <p><b>(d) 戶外</b>：多路徑延遲長，用<b>長 GI</b>（1.6 或 3.2 µs）讓前一個符元的回音落在 GI 內，避免 ISI；11ax 的符元長 12.8 µs，即使用長 GI，佔的時間比例也不會太大。再加上 <b>DCM</b>，把同一份資料放在兩個子載波上，提高可靠度、拉長傳輸距離。</p>`,
+  ae: `<p><b>(a) Stadium:</b> <b>OFDMA</b> serves many stations in one TXOP and shares the overhead instead of letting everyone contend; <b>BSS Color + Spatial Reuse</b> let stations recognize neighbor BSSs and transmit with reduced power when the neighbor's signal is weak, so overlapping BSSs can transmit concurrently.</p>
+  <p><b>(b) IoT factory:</b> small reports need only <b>small RUs</b> (e.g., 26-tone, about 2 MHz), so many sensors are served at once; <b>TWT</b> lets sensors wake only at agreed times and sleep otherwise, extending battery life and reducing contention; <b>20 MHz-only devices</b> keep the hardware simple, cheap and low-power.</p>
+  <p><b>(c) 4K/VR:</b> high bandwidth is needed: <b>MU-MIMO</b> serves several devices with separate spatial streams and increases capacity; close to the AP the SNR is high enough for <b>1024-QAM</b>, 10 bits per subcarrier instead of 8 (+25%).</p>
+  <p><b>(d) Outdoor:</b> a <b>long GI</b> (1.6 or 3.2 µs) keeps the echoes of the previous symbol inside the GI and avoids ISI; with the 12.8 µs symbol the overhead stays acceptable. <b>DCM</b> sends the same data on two subcarriers to increase reliability and range.</p>`,
+  src: `802.11ax 講義 p.20–21（技術與好處）、p.25–28（1024-QAM）、p.31、p.37–38（長 GI 與戶外）、p.43（RU 大小）、p.86–93（TWT、20 MHz-only、長距離）`
+},
+{
+  id: 'B6', pts: '10%', chips: [],
+  k: '小抄 CH6', sec: ['ch6#intro', 'ch6#erlang', 'ch6#mm1'],
+  kw: [['Kendall notation','Kendall 記號'],['memoryless','無記憶性'],['Little\'s law','Little 定律'],['steady state','穩態'],['traffic intensity','流量強度'],['utilization','使用率']],
+  en: `<ol type="a"><li>What does M/M/1 mean in Kendall notation? What are the omitted fourth and fifth fields? (3%)</li>
+  <li>State Little's law and explain its meaning. Does it require exponential distributions? (3%)</li>
+  <li>Why must ρ = λ/μ be smaller than 1 for an M/M/1 queue? What is the meaning of P<sub>0</sub>? (4%)</li></ol>`,
+  zh: `<ol type="a"><li>Kendall 記號的 M/M/1 是什麼意思？省略的第四、第五個欄位是什麼？（3%）</li>
+  <li>寫出 Little's Law 並解釋意思。它需要指數分佈嗎？（3%）</li>
+  <li>為什麼 M/M/1 必須 ρ = λ/μ ＜ 1？P<sub>0</sub> 代表什麼？（4%）</li></ol>`,
+  az: `<p>(a) 到達間隔／服務時間／服務台數／系統容量／顧客來源。(b) L = λW，任何分佈都成立。(c) 等比級數收斂；ρ ≥ 1 佇列無限長；P₀ = 1 − ρ = 服務台空閒的機率。</p>`,
+  zd: `<p><b>(a)</b> Kendall 記號 A/B/C/D/E 依序是：到達間隔的分佈／服務時間的分佈／服務台數／系統最多容納人數／顧客來源數。M/M/1：到達間隔是指數分佈（到達是 Poisson 過程，無記憶性）、服務時間也是指數分佈、1 個服務台。第四、第五個欄位沒寫代表都是 ∞，也就是 M/M/1/∞/∞：系統容量無限、顧客來源無限。</p>
+  <p><b>(b)</b> L = λW（只看排隊的部分也成立：Lq = λWq）。系統內的平均人數＝平均到達率 × 每個人在系統內的平均停留時間。直覺：每單位時間進來 λ 個人、每人待 W，任何時刻裡面平均就有 λW 個人。前提是系統處在穩態，但<b>不需要</b>指數分佈，任何到達和服務分佈都成立。</p>
+  <p><b>(c)</b> 由生死過程的平衡方程式得到 P<sub>n</sub> = ρ<sup>n</sup>P<sub>0</sub>，再用機率總和 = 1：P<sub>0</sub>(1 + ρ + ρ² + …) = 1。這個等比級數只有在 ρ ＜ 1 時才收斂到 1/(1 − ρ)，所以 P<sub>0</sub> = 1 − ρ。如果 ρ ≥ 1，表示到達率大於或等於服務率，服務台來不及處理，佇列會無限變長，系統沒有穩態。P<sub>0</sub> 是系統裡沒有顧客的機率，也就是服務台<b>空閒</b>的機率；1 − P<sub>0</sub> = ρ 是服務台忙碌的機率（使用率）。</p>`,
+  ae: `<p><b>(a)</b> Kendall notation A/B/C/D/E: inter-arrival distribution / service-time distribution / number of servers / system capacity / size of the customer population. M/M/1: exponential inter-arrival times (Poisson arrivals, memoryless), exponential service times, one server. Omitted fields mean ∞, i.e. M/M/1/∞/∞.</p>
+  <p><b>(b)</b> L = λW (also Lq = λWq): the average number in the system equals the arrival rate times the average time each customer spends in the system. It holds in steady state for any arrival and service distributions; exponential distributions are not required.</p>
+  <p><b>(c)</b> The balance equations give P<sub>n</sub> = ρ<sup>n</sup>P<sub>0</sub>; with ΣP<sub>n</sub> = 1, P<sub>0</sub>(1 + ρ + ρ² + …) = 1. The geometric series converges only if ρ &lt; 1, giving P<sub>0</sub> = 1 − ρ. If ρ ≥ 1, customers arrive at least as fast as they are served, the queue grows without bound and no steady state exists. P<sub>0</sub> is the probability that the system is empty, i.e. the server is idle; ρ = 1 − P<sub>0</sub> is the utilization.</p>`,
+  src: `Queueing 講義 p.1–5（Kendall 記號）、p.8（Little's Law）、p.16–19（平衡方程式、ρ ＜ 1、P₀ = 1 − ρ）、p.20（ρ 是忙碌機率）`
+}
+],
+qc: [
+{
+  id: 'C1', pts: '15%', chips: [['calc','計算']],
+  k: '小抄 CH4 計算', sec: ['ch4#gs', 'ch4#vuln', 'ch4#slotted'],
+  kw: [['offered load G','提供負載'],['throughput S','吞吐量'],['Poisson distribution','Poisson 分佈'],['derivative','微分'],['maximum throughput','最大吞吐量']],
+  en: `<ol type="a"><li>Derive the throughput S of pure ALOHA and slotted ALOHA as a function of the offered load G, and find the maximum throughput of each. (8%)</li>
+  <li>Compute S of both protocols when G = 0.25 and G = 2. (4%)</li>
+  <li>Explain why S first increases and then decreases as G grows. (3%)</li></ol>`,
+  zh: `<ol type="a"><li>推導 Pure ALOHA 與 Slotted ALOHA 的吞吐量 S 與提供負載 G 的關係，並求兩者的最大吞吐量。（8%）</li>
+  <li>計算 G = 0.25 與 G = 2 時兩種協定的 S。（4%）</li>
+  <li>解釋為什麼 G 增加時，S 會先升後降。（3%）</li></ol>`,
+  az: `<p>步驟：S = G × P₀ → P₀ 用 Poisson 的 k = 0 → 微分令 0。Pure 的易受干擾期 2t → P₀ = e<sup>−2G</sup>；Slotted t → e<sup>−G</sup>。最後要寫一句 S 代表什麼。</p>`,
+  zd: `<p><b>(a)</b> S = G × P<sub>0</sub>（嘗試的數量 × 沒被撞的機率）。在一段時間內平均有 x 個封包開始，恰好 0 個的機率是 e<sup>−x</sup>（Poisson，k = 0）。</p>
+  <p>Pure ALOHA：易受干擾期 2t，這段時間內平均有 2G 個別人的封包 → P<sub>0</sub> = e<sup>−2G</sup>，S = Ge<sup>−2G</sup>。dS/dG = (1 − 2G)e<sup>−2G</sup> = 0 → G = 0.5，S<sub>max</sub> = 0.5 × e<sup>−1</sup> = 1/(2e) = 0.184。</p>
+  <p>Slotted ALOHA：易受干擾期 t，平均 G 個 → P<sub>0</sub> = e<sup>−G</sup>，S = Ge<sup>−G</sup>。dS/dG = (1 − G)e<sup>−G</sup> = 0 → G = 1，S<sub>max</sub> = e<sup>−1</sup> = 0.368。</p>
+  <p>意思：Pure ALOHA 最多只有 18.4% 的時間在成功傳資料，Slotted 是 36.8%，剛好是 2 倍。</p>
+  <p><b>(b)</b></p>
+  <div class="tbl-scroll"><table>
+  <tr><th>G</th><th>Pure：Ge<sup>−2G</sup></th><th>Slotted：Ge<sup>−G</sup></th></tr>
+  <tr><td>0.25</td><td>0.25 × e<sup>−0.5</sup> = 0.25 × 0.607 = 0.152</td><td>0.25 × e<sup>−0.25</sup> = 0.25 × 0.779 = 0.195</td></tr>
+  <tr><td>2</td><td>2 × e<sup>−4</sup> = 2 × 0.018 = 0.037</td><td>2 × e<sup>−2</sup> = 2 × 0.135 = 0.271</td></tr>
+  </table></div>
+  <p><b>(c)</b> G 太小時，大部分時間沒人送，通道閒著，所以 S 很低；G 增加，送的人變多，成功的也變多。但 G 太大時，同一段易受干擾期內常常有兩個以上的封包，大家一直互相撞、一直重送，成功的反而變少。所以 S 先升後降，中間有一個最大值。G = 2 時 Pure 只剩 0.037，已經幾乎都在碰撞。</p>`,
+  ae: `<p><b>(a)</b> S = G·P<sub>0</sub>. With Poisson arrivals the probability of no arrival in an interval with mean x is e<sup>−x</sup>. Pure ALOHA: vulnerable period 2t, mean 2G other frames, P<sub>0</sub> = e<sup>−2G</sup>, S = Ge<sup>−2G</sup>; dS/dG = (1 − 2G)e<sup>−2G</sup> = 0 gives G = 0.5 and S<sub>max</sub> = 1/(2e) = 0.184. Slotted ALOHA: vulnerable period t, P<sub>0</sub> = e<sup>−G</sup>, S = Ge<sup>−G</sup>; dS/dG = (1 − G)e<sup>−G</sup> = 0 gives G = 1 and S<sub>max</sub> = 1/e = 0.368. So at most 18.4% (pure) or 36.8% (slotted) of the time carries successful frames.</p>
+  <p><b>(b)</b> G = 0.25: pure 0.25 × 0.607 = 0.152, slotted 0.25 × 0.779 = 0.195. G = 2: pure 2 × 0.018 = 0.037, slotted 2 × 0.135 = 0.271.</p>
+  <p><b>(c)</b> For small G the channel is mostly idle, so S is low and grows with G. For large G there are usually two or more frames in the same vulnerable period, so frames keep colliding and being retransmitted, and S falls. Hence S has a maximum in between.</p>`,
+  src: `Random Access 講義 p.9–11（Poisson）、p.12–14（S = G·P）、p.15–17（Pure ALOHA）、p.17–18（Slotted ALOHA）`
+},
+{
+  id: 'C2', pts: '10%', chips: [['calc','計算']],
+  k: '小抄 CH4 計算', sec: ['ch4#slotted', 'ch4#poisson'],
+  kw: [['slot','時槽'],['idle slot','閒置的 slot'],['successful slot','成功的 slot'],['collided slot','碰撞的 slot'],['Poisson distribution','Poisson 分佈']],
+  en: `In slotted ALOHA, the number of frames sent in a slot follows a Poisson distribution with mean G.
+  <ol type="a"><li>For G = 1, compute the probability that a slot is idle, successful, or collided. (6%)</li>
+  <li>Repeat for G = 2 and explain the difference. (4%)</li></ol>`,
+  zh: `在 Slotted ALOHA 中，一個 slot 裡送出的封包數服從平均為 G 的 Poisson 分佈。
+  <ol type="a"><li>G = 1 時，計算一個 slot 閒置、成功、碰撞的機率。（6%）</li>
+  <li>G = 2 時再算一次，並解釋差異。（4%）</li></ol>`,
+  az: `<p>Pr[k] = G<sup>k</sup>e<sup>−G</sup>/k!：閒置 k = 0、成功 k = 1、碰撞 = 1 − 兩者。成功的機率就是 S。</p>`,
+  zd: `<p>Pr[k] = G<sup>k</sup>e<sup>−G</sup>/k!。閒置 = Pr[0] = e<sup>−G</sup>；成功（恰好 1 個）= Pr[1] = Ge<sup>−G</sup>，也就是 S；碰撞（2 個以上）= 1 − Pr[0] − Pr[1]。</p>
+  <p><b>(a)</b> G = 1：閒置 = e<sup>−1</sup> = 0.368；成功 = 1 × e<sup>−1</sup> = 0.368；碰撞 = 1 − 0.368 − 0.368 = 0.264。這時 S 最大（0.368）。</p>
+  <p><b>(b)</b> G = 2：閒置 = e<sup>−2</sup> = 0.135；成功 = 2 × e<sup>−2</sup> = 0.271；碰撞 = 1 − 0.135 − 0.271 = 0.594。負載加倍後，閒置的 slot 變少了，但碰撞的 slot 從 26.4% 增加到 59.4%，成功的反而從 36.8% 降到 27.1%：多出來的嘗試大多變成碰撞，重送又再增加負載。</p>`,
+  ae: `<p>Pr[k] = G<sup>k</sup>e<sup>−G</sup>/k!; idle = Pr[0], success = Pr[1] (= S), collision = 1 − Pr[0] − Pr[1].</p>
+  <p><b>(a)</b> G = 1: idle e<sup>−1</sup> = 0.368, success 0.368, collision 1 − 0.736 = 0.264 (maximum S).</p>
+  <p><b>(b)</b> G = 2: idle e<sup>−2</sup> = 0.135, success 2e<sup>−2</sup> = 0.271, collision 1 − 0.406 = 0.594. Doubling the load reduces idle slots, but collided slots rise from 26.4% to 59.4% and successful slots drop from 36.8% to 27.1%: the extra attempts mostly become collisions, and their retransmissions add even more load.</p>`,
+  src: `Random Access 講義 p.9–11（Poisson）、p.17–18（Slotted ALOHA）；筆記 CH4 §13 公式 ④`
+},
+{
+  id: 'C3', pts: '10%', chips: [['calc','計算'],['past','期中 Q5 題型']],
+  k: '小抄 CH4 計算・退避', sec: ['ch4#aloha', 'ch4#ca'],
+  kw: [['propagation time Tp','傳播時間'],['time-out','逾時'],['binary exponential backoff','二元指數退避'],['backoff time T_B','退避時間'],['abort','放棄']],
+  en: `In the ALOHA procedure, the maximum propagation time is T<sub>p</sub> = 5 µs, and the backoff time is T<sub>B</sub> = R × T<sub>p</sub>, where R is chosen from [0, 2<sup>K</sup> − 1].
+  <ol type="a"><li>How long does a station wait for an ACK before it decides the frame is lost? (2%)</li>
+  <li>After the 3rd failure (K = 3), what is the range of T<sub>B</sub>? If R = 6, what is T<sub>B</sub>? (4%)</li>
+  <li>Two stations collided for the 3rd time. What is the probability that they choose the same R again? What about K = 4? What does this show? (4%)</li></ol>`,
+  zh: `ALOHA 流程中，最大傳播時間 T<sub>p</sub> = 5 µs，退避時間 T<sub>B</sub> = R × T<sub>p</sub>，R 從 [0, 2<sup>K</sup> − 1] 中選。
+  <ol type="a"><li>站台要等多久沒收到 ACK，才判定封包遺失？（2%）</li>
+  <li>第 3 次失敗（K = 3）後，T<sub>B</sub> 的範圍是多少？若 R = 6，T<sub>B</sub> 是多少？（4%）</li>
+  <li>兩個站台第 3 次撞在一起，它們又選到同一個 R 的機率是多少？K = 4 呢？這說明了什麼？（4%）</li></ol>`,
+  az: `<p>Time-out = 2T<sub>p</sub>（一去一回）。K = 3 → R ∈ [0, 7]，8 個值。再撞的機率 = 1/（可選個數）〔補〕。</p>`,
+  zd: `<p><b>(a)</b> Time-out = 2T<sub>p</sub> = 2 × 5 = 10 µs。封包最後一個 bit 最多要 T<sub>p</sub> 才到收方，收方的 ACK 也最多要 T<sub>p</sub> 才回來，一去一回是 2T<sub>p</sub>；超過這個時間還沒收到 ACK，就判定出事了。</p>
+  <p><b>(b)</b> K = 3：R ∈ [0, 2³ − 1] = [0, 7]，共 8 個值。T<sub>B</sub> 範圍 = 0 × 5 到 7 × 5 = 0～35 µs。R = 6：T<sub>B</sub> = 6 × 5 = 30 µs。</p>
+  <p><b>(c)</b> <span class="sup">補充</span> A 選哪個都可以，B 要剛好選到同一個，機率 = 1/（可選的個數）。K = 3：1/8 = 12.5%；K = 4：R ∈ [0, 15]，1/16 = 6.25%。說明二元指數退避的作用：每多失敗一次，抽籤範圍加倍，兩個站台再撞的機率就減半；撞越多次代表搶的人越多，就把大家散得越開。代價是等待時間的上限也加倍。K 超過 15 就放棄。</p>`,
+  ae: `<p><b>(a)</b> Time-out = 2T<sub>p</sub> = 10 µs: the last bit needs at most T<sub>p</sub> to reach the receiver and the ACK needs at most T<sub>p</sub> to come back.</p>
+  <p><b>(b)</b> K = 3: R ∈ [0, 7] (8 values), so T<sub>B</sub> ranges from 0 to 35 µs. With R = 6, T<sub>B</sub> = 6 × 5 = 30 µs.</p>
+  <p><b>(c)</b> Station A may choose any value; B must choose the same one, so the probability is 1/8 = 12.5% for K = 3 and 1/16 = 6.25% for K = 4. Each failure doubles the range and halves the chance of colliding again, spreading the stations out when contention is heavy, at the cost of a longer maximum delay. The station aborts when K exceeds 15.</p>`,
+  src: `Random Access 講義 p.6（ALOHA 流程：Time-out = 2T<sub>p</sub>、R ∈ [0, 2<sup>K</sup> − 1]、T<sub>B</sub> = R × T<sub>p</sub>）；筆記 CH4 §3 公式 ①②`
+},
+{
+  id: 'C4', pts: '10%', chips: [['calc','計算']],
+  k: '小抄 CH4 計算・p-persistent', sec: ['ch4#csma'],
+  kw: [['p-persistent','p-堅持'],['probability','機率'],['expected number of slots','期望的 slot 數'],['delay','延遲']],
+  en: `In p-persistent CSMA with p = 0.2, assume the channel stays idle after it becomes idle.
+  <ol type="a"><li>What is the probability that a station transmits in the 1st slot? In the 3rd slot? (4%)</li>
+  <li>On average, how many slots does it wait before transmitting? (2%)</li>
+  <li>Two stations are waiting. What is the probability that both transmit in the first slot (collision)? Compare with 1-persistent CSMA. (4%)</li></ol>`,
+  zh: `p-persistent CSMA，p = 0.2，假設通道變閒後一直保持閒置。
+  <ol type="a"><li>站台在第 1 個 slot 送出的機率是多少？第 3 個 slot 呢？（4%）</li>
+  <li>平均要等幾個 slot 才送？（2%）</li>
+  <li>有兩個站台在等，兩個都在第一個 slot 送出（碰撞）的機率是多少？和 1-persistent CSMA 比較。（4%）</li></ol>`,
+  az: `<p>〔補〕依講義流程圖推：第 n 個 slot 才送 = (1 − p)<sup>n−1</sup>p；平均 1/p 個 slot；兩站同時送 = p²。結論：p 小 → 碰撞少、延遲大。</p>`,
+  zd: `<p><span class="sup">補充</span> 講義只有流程圖，以下依流程圖推：每個 slot 都像擲一枚正面機率 p 的硬幣，正面才送。</p>
+  <p><b>(a)</b> 第 1 個 slot：p = 0.2。第 3 個 slot：前 2 次都沒送、第 3 次送 = (1 − 0.2)² × 0.2 = 0.64 × 0.2 = 0.128。</p>
+  <p><b>(b)</b> 平均 1/p = 1/0.2 = 5 個 slot。</p>
+  <p><b>(c)</b> 兩個站台獨立決定，都在第一個 slot 送 = 0.2 × 0.2 = 0.04（4%）。1-persistent 相當於 p = 1：1 × 1 = 100%，通道一閒兩個一定一起送、一定撞。所以 p 越小越不容易撞，高負載時吞吐量越高；代價是平均要等更久（p = 0.2 要等 5 個 slot，1-persistent 不用等），延遲越大。</p>`,
+  ae: `<p>(Derived from the lecture's flowchart: in each idle slot the station transmits with probability p.)</p>
+  <p><b>(a)</b> 1st slot: p = 0.2. 3rd slot: (1 − 0.2)² × 0.2 = 0.128.</p>
+  <p><b>(b)</b> On average 1/p = 5 slots.</p>
+  <p><b>(c)</b> Both transmit in the first slot with probability 0.2 × 0.2 = 0.04. In 1-persistent CSMA (p = 1) the probability is 1: both always send together and collide. A smaller p reduces collisions and increases throughput under heavy load, at the cost of a longer delay.</p>`,
+  src: `Random Access 講義 p.20–24（三種 persistence、p-persistent 流程圖、吞吐量比較）；筆記 CH4 §9 公式 ⑨`
+},
+{
+  id: 'C5', pts: '10%', chips: [['calc','計算'],['x','CH4 × CH6']],
+  k: '小抄 CH4・CH6', sec: ['ch4#traffic', 'ch4#poisson', 'ch6#intro'],
+  kw: [['Poisson process','Poisson 過程'],['inter-arrival time','到達間隔'],['exponential distribution','指數分佈'],['mean / variance','平均值／變異數'],['cumulative distribution function (CDF)','累積分佈函數']],
+  en: `Packets arrive at an AP as a Poisson process with rate λ = 4 packets/s.
+  <ol type="a"><li>What is the probability that no packet arrives in 0.5 s? (3%)</li>
+  <li>What is the probability that the next packet arrives within 0.25 s? (3%)</li>
+  <li>Find the mean and variance of the inter-arrival time. (4%)</li></ol>`,
+  zh: `封包以速率 λ = 4 個／秒的 Poisson 過程到達 AP。
+  <ol type="a"><li>0.5 秒內都沒有封包到達的機率是多少？（3%）</li>
+  <li>下一個封包在 0.25 秒內到達的機率是多少？（3%）</li>
+  <li>求到達間隔的平均值與變異數。（4%）</li></ol>`,
+  az: `<p>「等超過 t」＝「[0, t] 內 0 個」→ P(W &gt; t) = e<sup>−λt</sup>；F(t) = 1 − e<sup>−λt</sup>；E = 1/λ、Var = 1/λ²。</p>`,
+  zd: `<p>到達間隔 W 是指數分佈：「等超過 t 才來」等於「[0, t] 這段時間內 0 個」，P(W &gt; t) = e<sup>−λt</sup>。</p>
+  <p><b>(a)</b> P(W &gt; 0.5) = e<sup>−4 × 0.5</sup> = e<sup>−2</sup> = 0.135。</p>
+  <p><b>(b)</b> F(0.25) = 1 − e<sup>−4 × 0.25</sup> = 1 − e<sup>−1</sup> = 1 − 0.368 = 0.632。</p>
+  <p><b>(c)</b> E(W) = 1/λ = 1/4 = 0.25 秒；Var(W) = 1/λ² = 1/16 = 0.0625 秒²。意思：平均每 0.25 秒來一個封包，但間隔很不固定：很短的間隔最常見，很長的間隔少見但會發生。這也是 M/M/1 的「M」（到達是 Poisson、間隔是指數分佈、無記憶性）。</p>`,
+  ae: `<p>The inter-arrival time W is exponential: P(W &gt; t) = e<sup>−λt</sup>, because "no arrival in [0, t]" is the Poisson probability of 0 events.</p>
+  <p><b>(a)</b> P(W &gt; 0.5) = e<sup>−2</sup> = 0.135. <b>(b)</b> F(0.25) = 1 − e<sup>−1</sup> = 0.632. <b>(c)</b> E(W) = 1/λ = 0.25 s, Var(W) = 1/λ² = 0.0625 s². Short gaps are the most frequent, long gaps are rare but possible; this is the "M" in M/M/1.</p>`,
+  src: `Random Access 講義 p.35（指數分佈）、p.40（Poisson process 的到達間隔）；Queueing 講義 p.1–5（M 的意思）`
+},
+{
+  id: 'C6', pts: '15%', chips: [['calc','計算']],
+  k: '小抄 CH5 ①・計算', sec: ['ch5#symbol', 'ch5#calc'],
+  kw: [['FFT size','FFT 點數'],['subcarrier spacing','子載波間距'],['OFDM symbol duration','OFDM 符元長度'],['guard interval (GI)','保護區間'],['cyclic prefix (CP)','循環字首'],['time efficiency','時間效率']],
+  en: `A 20 MHz channel uses a 64-point FFT in 802.11ac and a 256-point FFT in 802.11ax.
+  <ol type="a"><li>Compute the subcarrier spacing and OFDM symbol duration of both. (4%)</li>
+  <li>Compute the time efficiency T/(T + GI) of 802.11ac with GI = 0.4 µs and of 802.11ax with GI = 0.8, 1.6 and 3.2 µs. (6%)</li>
+  <li>By how many percent does 802.11ax (GI 0.8 µs) improve over 802.11ac (GI 0.4 µs)? Why is a longer GI needed outdoors, and why is the CP a copy of the symbol's tail instead of silence? (5%)</li></ol>`,
+  zh: `20 MHz 頻道，802.11ac 用 64 點 FFT，802.11ax 用 256 點 FFT。
+  <ol type="a"><li>計算兩者的子載波間距與 OFDM 符元長度。（4%）</li>
+  <li>計算時間效率 T/(T + GI)：802.11ac 用 GI = 0.4 µs；802.11ax 用 GI = 0.8、1.6、3.2 µs。（6%）</li>
+  <li>802.11ax（GI 0.8 µs）比 802.11ac（GI 0.4 µs）提升多少百分比？為什麼戶外需要較長的 GI？為什麼 CP 放的是符元尾端的複製，而不是空白？（5%）</li></ol>`,
+  az: `<p>間距 = 頻寬 ÷ FFT；符元 = 1 ÷ 間距；效率 = T/(T + GI)。0.941/0.889 = 1.0588 → 5.88%（講義 p.22 的「5.88% due to CP」）。CP：回音落在 GI 內、保持正交；空白會造成 ICI。</p>`,
+  zd: `<p><b>(a)</b> 11ac：20 MHz ÷ 64 = 312.5 kHz，T = 1 ÷ 312.5 kHz = 3.2 µs。11ax：20 MHz ÷ 256 = 78.125 kHz，T = 1 ÷ 78.125 kHz = 12.8 µs。FFT 點數 ×4 → 間距變 1/4 → 符元長 4 倍。</p>
+  <p><b>(b)</b></p>
+  <div class="tbl-scroll"><table>
+  <tr><th></th><th>GI</th><th>T/(T + GI)</th></tr>
+  <tr><td>11ac</td><td>0.4 µs</td><td>3.2 ÷ 3.6 = 0.889</td></tr>
+  <tr><td>11ax</td><td>0.8 µs</td><td>12.8 ÷ 13.6 = 0.941</td></tr>
+  <tr><td>11ax</td><td>1.6 µs</td><td>12.8 ÷ 14.4 = 0.889</td></tr>
+  <tr><td>11ax</td><td>3.2 µs</td><td>12.8 ÷ 16.0 = 0.800</td></tr>
+  </table></div>
+  <p>11ax 用 1.6 µs 的 GI（是 11ac 短 GI 的 4 倍），效率還是和 11ac 一樣是 89%，因為符元也長了 4 倍。</p>
+  <p><b>(c)</b> 0.941 ÷ 0.889 = 1.0588 → 提升 5.88%。戶外的反射物比較遠，多路徑的延遲擴散比較長，前一個符元的回音要比較久才結束；GI 要比延遲擴散長，回音才會落在 GI 裡，不會干擾下一個符元（ISI）。CP 是把符元尾端（1/4）複製到前面：只要延遲小於 GI，被延遲的複本在 FFT 區間裡永遠是整數個週期，子載波維持正交，每個子載波用一個係數的等化器就能補償。如果 GI 是空白，延遲的訊號在 FFT 區間內不是完整週期，子載波失去正交性，產生子載波間干擾（ICI）。</p>`,
+  ae: `<p><b>(a)</b> 11ac: 20 MHz / 64 = 312.5 kHz, T = 3.2 µs. 11ax: 20 MHz / 256 = 78.125 kHz, T = 12.8 µs (4× FFT → 1/4 spacing → 4× symbol).</p>
+  <p><b>(b)</b> 11ac (0.4 µs): 3.2/3.6 = 0.889. 11ax: 0.8 µs → 12.8/13.6 = 0.941; 1.6 µs → 12.8/14.4 = 0.889; 3.2 µs → 12.8/16 = 0.800.</p>
+  <p><b>(c)</b> 0.941/0.889 = 1.0588, i.e. 5.88% more. Outdoors the reflectors are farther away and the delay spread is longer; the GI must exceed it so that echoes of the previous symbol fall inside the GI and cause no ISI. The CP copies the tail of the symbol to the front: if the delay is shorter than the GI, every delayed copy contains an integer number of periods within the FFT window, so the subcarriers stay orthogonal and a one-tap equalizer suffices. An empty guard interval would destroy orthogonality and cause ICI.</p>`,
+  src: `802.11ax 講義 p.22（5.88% due to CP）、p.31–38（長符元、CP、p.37 Long OFDM Symbol 表）；筆記 CH5 §17 ①②`
+},
+{
+  id: 'C7', pts: '10%', chips: [['calc','計算']],
+  k: '小抄 CH5 計算', sec: ['ch5#qam', 'ch5#calc'],
+  kw: [['data subcarrier','資料子載波'],['bits per subcarrier','每子載波位元數'],['coding rate','編碼率'],['spatial stream (SS)','空間串流'],['1024-QAM','1024 點正交振幅調變'],['data rate','資料率']],
+  en: `Data rate = (number of data subcarriers × bits per subcarrier × coding rate × number of spatial streams) ÷ (T + GI). An 802.11ax 20 MHz channel has 234 data subcarriers and T = 12.8 µs.
+  <ol type="a"><li>Compute the data rate for 1024-QAM, coding rate 5/6, 1 spatial stream, GI = 0.8 µs. (4%)</li>
+  <li>Repeat with 256-QAM (same coding rate). How much higher is 1024-QAM? (3%)</li>
+  <li>What is the rate with 2 spatial streams and GI = 3.2 µs (1024-QAM, 5/6)? (3%)</li></ol>`,
+  zh: `資料率 =（資料子載波數 × 每子載波位元數 × 編碼率 × 空間串流數）÷（T + GI）。802.11ax 20 MHz 有 234 個資料子載波，T = 12.8 µs。
+  <ol type="a"><li>計算 1024-QAM、編碼率 5/6、1 個空間串流、GI = 0.8 µs 的資料率。（4%）</li>
+  <li>改成 256-QAM（編碼率相同）再算一次。1024-QAM 高出多少？（3%）</li>
+  <li>2 個空間串流、GI = 3.2 µs（1024-QAM、5/6）時是多少？（3%）</li></ol>`,
+  az: `<p>1024-QAM = 10 bits、256-QAM = 8 bits；每符元位元數 ÷ 符元總長。(a) 的 143.4 Mbps 和講義 p.28 速率表相同，可以拿來驗算。</p>`,
+  zd: `<p><b>(a)</b> 1024-QAM 每個子載波 10 bits。每個符元：234 × 10 × 5/6 × 1 = 1950 bits；符元總長 12.8 + 0.8 = 13.6 µs；1950 ÷ 13.6 µs = 143.4 Mbps（和講義 p.28 的 143.4 相同）。</p>
+  <p><b>(b)</b> 256-QAM 每個子載波 8 bits：234 × 8 × 5/6 = 1560 bits；1560 ÷ 13.6 µs = 114.7 Mbps。143.4 ÷ 114.7 = 1.25 → 1024-QAM 高 25%（10 bits ÷ 8 bits）。</p>
+  <p><b>(c)</b> 234 × 10 × 5/6 × 2 = 3900 bits；符元總長 12.8 + 3.2 = 16 µs；3900 ÷ 16 µs = 243.75 Mbps。串流數加倍，速率加倍；但長 GI 讓符元總長從 13.6 變 16 µs，效率從 94% 降到 80%。</p>`,
+  ae: `<p><b>(a)</b> 234 × 10 × 5/6 = 1950 bits per symbol; 1950 / 13.6 µs = 143.4 Mbps (matches the lecture's rate table).</p>
+  <p><b>(b)</b> 234 × 8 × 5/6 = 1560 bits; 1560 / 13.6 µs = 114.7 Mbps; 143.4 / 114.7 = 1.25, i.e. 25% higher (10 vs. 8 bits per subcarrier).</p>
+  <p><b>(c)</b> 234 × 10 × 5/6 × 2 = 3900 bits; 3900 / 16 µs = 243.75 Mbps. Two streams double the rate, but the 3.2 µs GI lowers the time efficiency from 94% to 80%.</p>`,
+  src: `802.11ax 講義 p.26–28（1024-QAM、MCS、速率表 143.4 Mbps）、p.37（20 MHz 234 個資料子載波）；筆記 CH5 §17 ③④`
+},
+{
+  id: 'C8', pts: '10%', chips: [['calc','計算']],
+  k: '小抄 CH5 ②', sec: ['ch5#ofdma'],
+  kw: [['tone (= subcarrier)','音調（＝子載波）'],['26-tone RU','26 子載波的 RU'],['pilot subcarrier','導頻子載波'],['channel bandwidth (CBW)','頻道寬度'],['spectral efficiency','頻譜效率']],
+  en: `<ol type="a"><li>Using 26-tone RUs, how many stations can be served simultaneously in a 20, 40 and 80 MHz channel? (3%)</li>
+  <li>A 20 MHz channel divided into 9 × 26-tone RUs needs 18 pilot subcarriers, while 1 × 242-tone RU needs only 8. How many more subcarriers are lost to pilots? Why? (4%)</li>
+  <li>Use (b) to explain the trade-off of OFDMA. (3%)</li></ol>`,
+  zh: `<ol type="a"><li>用 26-tone RU 時，20、40、80 MHz 頻道最多能同時服務幾個站台？（3%）</li>
+  <li>20 MHz 頻道切成 9 個 26-tone RU 時需要 18 個導頻子載波，切成 1 個 242-tone RU 只需要 8 個。多了幾個子載波被導頻佔用？為什麼？（4%）</li>
+  <li>用 (b) 說明 OFDMA 的取捨。（3%）</li></ol>`,
+  az: `<p>(a) 查講義 p.45 表：9／18／37。(b) 每個 RU 都要自己的導頻（26-tone 每個 2 個）→ 9 × 2 = 18，多 10 個。(c) 多人同時 ↔ 頻寬損失＋排程複雜。</p>`,
+  zd: `<p><b>(a)</b> 20 MHz 最多 9 個 26-tone RU → 9 個站台；40 MHz 18 個；80 MHz 37 個。</p>
+  <p><b>(b)</b> 18 − 8 = 10 個子載波。每個 RU 都要有自己的導頻子載波（pilot，放已知訊號給接收端估計相位與通道），不能放資料。26-tone RU 每個要 2 個導頻，切成 9 塊就要 9 × 2 = 18 個；整個 242-tone 只需要 8 個。切得越細，用在導頻上的子載波越多。</p>
+  <p><b>(c)</b> OFDMA 把頻道切成很多小 RU，可以同時服務很多站台、分攤固定開銷、降低小封包的延遲；代價是每塊 RU 都要留導頻，造成頻寬損失（訊框比 TXOP 短時還要加 padding），而且 AP 要決定 RU 怎麼分，排程和控制很複雜。</p>`,
+  ae: `<p><b>(a)</b> 9 stations (20 MHz), 18 (40 MHz), 37 (80 MHz).</p>
+  <p><b>(b)</b> 18 − 8 = 10 more subcarriers. Every RU needs its own pilot subcarriers (known signals for phase and channel estimation), which cannot carry data; each 26-tone RU needs 2, so 9 RUs need 18.</p>
+  <p><b>(c)</b> Small RUs let OFDMA serve many stations at once, share overhead and lower the delay of small packets, but they cost bandwidth (pilots, and padding when a frame is shorter than the TXOP) and require complex scheduling at the AP.</p>`,
+  src: `802.11ax 講義 p.42（OFDMA 優缺點：pilot tones、padding）、p.45（各頻寬最多 RU 數）、p.46 Table 2（pilot 18 vs 8）`
+},
+{
+  id: 'C9', pts: '10%', chips: [['calc','計算'],['past','期中 Q5 題型']],
+  k: '小抄 CH5 ④', sec: ['ch5#uora'],
+  kw: [['random-access RU','隨機存取的 RU'],['AID 0 / AID 2045','已關聯／未關聯站台用的 AID'],['OBO decrement','OBO 遞減'],['round','輪（每個 Trigger Frame）']],
+  en: `Three stations use UORA. STA1 and STA2 are associated (OBO = 2 and 5); STA3 is unassociated (OBO = 3). Trigger Frame 1 contains 3 RUs with AID 0 and 2 RUs with AID 2045; Trigger Frame 2 contains 2 RUs with AID 0 and 1 RU with AID 2045.
+  <ol type="a"><li>Which station(s) transmit after Trigger Frame 1 and after Trigger Frame 2? Show the OBO values. (6%)</li>
+  <li>If two associated stations both reach 0 after Trigger Frame 1 and each picks one of the 3 AID 0 RUs at random, what is the collision probability? (4%)</li></ol>`,
+  zh: `三個站台使用 UORA。STA1、STA2 已關聯（OBO = 2 與 5）；STA3 未關聯（OBO = 3）。Trigger Frame 1 有 3 個 AID 0 的 RU、2 個 AID 2045 的 RU；Trigger Frame 2 有 2 個 AID 0 的 RU、1 個 AID 2045 的 RU。
+  <ol type="a"><li>Trigger Frame 1 與 Trigger Frame 2 之後，各是哪些站台送出？寫出 OBO 的變化。（6%）</li>
+  <li>如果 Trigger Frame 1 之後有兩個已關聯的站台都減到 0，各自從 3 個 AID 0 的 RU 中隨機挑一個，碰撞的機率是多少？（4%）</li></ol>`,
+  az: `<p>規則：已關聯的只看 AID 0、未關聯的只看 AID 2045；每個 TF 減掉自己能用的 RU 數，≤ 0 就送。(b) 第二個站台挑到同一塊 = 1/3。</p>`,
+  zd: `<p>規則：每收到一個 Trigger Frame，站台把 OBO 減掉<b>自己能用的</b>隨機存取 RU 數（已關聯的看 AID 0、未關聯的看 AID 2045），減到 0 或以下就隨機挑一塊送。</p>
+  <p><b>(a)</b></p>
+  <div class="tbl-scroll"><table>
+  <tr><th></th><th>開始</th><th>TF1 後</th><th>TF2 後</th></tr>
+  <tr><td>STA1（AID 0）</td><td>2</td><td>2 − 3 = −1 → <b>送出</b></td><td>—</td></tr>
+  <tr><td>STA2（AID 0）</td><td>5</td><td>5 − 3 = 2</td><td>2 − 2 = 0 → <b>送出</b></td></tr>
+  <tr><td>STA3（AID 2045）</td><td>3</td><td>3 − 2 = 1</td><td>1 − 1 = 0 → <b>送出</b></td></tr>
+  </table></div>
+  <p>TF1 之後只有 STA1 送（從 3 個 AID 0 的 RU 挑一個）；TF2 之後 STA2 從 2 個 AID 0 的 RU 挑一個、STA3 用唯一的 AID 2045 RU，兩者用不同種類的 RU，不會互撞。</p>
+  <p><b>(b)</b> 第一個站台挑哪一塊都行，第二個站台剛好挑到同一塊的機率 = 1/3 ≈ 33%。這就是 UORA 像多頻道 ALOHA 的地方：送之前不聽通道，只要挑到同一塊就撞。撞了之後兩個站台的 OCW 都加倍再重選 OBO。</p>`,
+  ae: `<p>Rule: on each Trigger Frame a station subtracts the number of random-access RUs it may use (AID 0 for associated, AID 2045 for unassociated stations) and transmits when its OBO reaches 0 or below.</p>
+  <p><b>(a)</b> TF1: STA1 2 − 3 = −1 → transmits; STA2 5 − 3 = 2; STA3 3 − 2 = 1. TF2: STA2 2 − 2 = 0 → transmits on one of the 2 AID 0 RUs; STA3 1 − 1 = 0 → transmits on the single AID 2045 RU. They use different RU types, so they do not collide.</p>
+  <p><b>(b)</b> The second station picks the same RU as the first with probability 1/3 ≈ 33%. Like multi-channel ALOHA, there is no channel sensing; after a collision both stations double their OCW.</p>`,
+  src: `802.11ax 講義 p.51–52（UORA、AID 0／2045、OBO 倒數例子）；筆記 CH5 §8`
+},
+{
+  id: 'C10', pts: '20%', chips: [['calc','計算']],
+  k: '小抄 CH6 M/M/1・例題', sec: ['ch6#mm1', 'ch6#ex-post'],
+  kw: [['arrival rate λ','到達率'],['service rate μ','服務率'],['utilization ρ','使用率'],['mean number in system L','系統平均人數'],['mean queue length Lq','平均排隊長度'],['mean time in system W','平均停留時間'],['mean waiting time Wq','平均等候時間']],
+  en: `A bank has one teller. Customers arrive according to a Poisson process at 12 customers per hour. Service times are exponential with a mean of 4 minutes.
+  <ol type="a"><li>Identify the queueing model and compute λ, μ and ρ. (4%)</li>
+  <li>Compute L, Lq, W and Wq. (8%)</li>
+  <li>What is the probability that the teller is idle? That there are at least 3 customers in the bank? (4%)</li>
+  <li>Explain the meaning of your results in one or two sentences. (4%)</li></ol>`,
+  zh: `某銀行有一位櫃員。顧客依 Poisson 過程到達，平均每小時 12 人；服務時間呈指數分配，平均 4 分鐘。
+  <ol type="a"><li>判斷排隊模型，計算 λ、μ、ρ。（4%）</li>
+  <li>計算 L、Lq、W、Wq。（8%）</li>
+  <li>櫃員閒著的機率是多少？銀行裡至少有 3 位顧客的機率是多少？（4%）</li>
+  <li>用一兩句話解釋結果的意思。（4%）</li></ol>`,
+  az: `<p>照郵局例題的步驟：λ → 服務時間取倒數得 μ（單位統一成每小時）→ ρ ＜ 1 → 代公式 → 解釋。檢查：L − Lq = ρ、W = Wq + 1/μ、L = λW。</p>`,
+  zd: `<p><b>(a)</b> 到達是 Poisson、服務時間是指數、1 個櫃員 → M/M/1。λ = 12 人/hr；1/μ = 4 min = 1/15 hr → μ = 15 人/hr；ρ = 12/15 = 0.8 ＜ 1，系統穩定。</p>
+  <p><b>(b)</b></p>
+  <ul><li>L = λ/(μ − λ) = 12/(15 − 12) = 4 人</li>
+  <li>Lq = λ²/[μ(μ − λ)] = 144/(15 × 3) = 3.2 人</li>
+  <li>W = 1/(μ − λ) = 1/3 hr = 20 min</li>
+  <li>Wq = λ/[μ(μ − λ)] = 12/45 hr = 0.267 hr = 16 min</li></ul>
+  <p>檢查：L − Lq = 4 − 3.2 = 0.8 = ρ；W = Wq + 1/μ = 16 + 4 = 20 min；L = λW = 12 × 1/3 = 4。</p>
+  <p><b>(c)</b> 櫃員閒著 = P<sub>0</sub> = 1 − ρ = 0.2。至少 3 人：P(N ≥ 3) = ρ³ = 0.8³ = 0.512。（也可以算 1 − (P<sub>0</sub> + P<sub>1</sub> + P<sub>2</sub>) = 1 − (0.2 + 0.16 + 0.128) = 1 − 0.488 = 0.512。）</p>
+  <p><b>(d)</b> 櫃員有 80% 的時間在忙；顧客平均在銀行待 20 分鐘，其中排隊 16 分鐘、被服務 4 分鐘；平均有 4 人在銀行裡，其中 3.2 人在排隊；超過一半的時間（51.2%）銀行裡有 3 人以上。</p>`,
+  ae: `<p><b>(a)</b> M/M/1. λ = 12/hr; 1/μ = 4 min = 1/15 hr, so μ = 15/hr; ρ = 0.8 &lt; 1 (stable).</p>
+  <p><b>(b)</b> L = 12/3 = 4; Lq = 144/45 = 3.2; W = 1/3 hr = 20 min; Wq = 12/45 hr = 16 min. Check: L − Lq = ρ = 0.8, W = Wq + 1/μ, L = λW.</p>
+  <p><b>(c)</b> P<sub>0</sub> = 1 − ρ = 0.2; P(N ≥ 3) = ρ³ = 0.512.</p>
+  <p><b>(d)</b> The teller is busy 80% of the time; a customer spends 20 minutes in the bank on average, 16 of them waiting; on average 4 customers are present, and more than half of the time there are at least 3.</p>`,
+  src: `Queueing 講義 p.14–23（M/M/1 公式）、p.24–26（郵局例題的解題步驟）`
+},
+{
+  id: 'C11', pts: '15%', chips: [['calc','計算'],['x','CH5 × CH6']],
+  k: '小抄 CH6 M/M/1', sec: ['ch6#mm1', 'ch6#erlang'],
+  kw: [['transmission queue','傳送佇列'],['packet delay','封包延遲'],['load','負載'],['unstable','不穩定'],['nonlinear','非線性']],
+  en: `An AP's transmission queue is modeled as M/M/1. The mean transmission time of a packet is 1 ms.
+  <ol type="a"><li>If packets arrive at λ = 800 packets/s, compute ρ, L, W and Wq. (6%)</li>
+  <li>If λ increases to 900 packets/s, compute W again. By how much did the load increase and by how much did the delay increase? (5%)</li>
+  <li>What happens when λ = 1000 packets/s? (4%)</li></ol>`,
+  zh: `把 AP 的傳送佇列當成 M/M/1。一個封包平均傳送時間是 1 ms。
+  <ol type="a"><li>封包到達率 λ = 800 個／秒時，計算 ρ、L、W、Wq。（6%）</li>
+  <li>λ 增加到 900 個／秒，再算一次 W。負載增加了多少？延遲增加了多少？（5%）</li>
+  <li>λ = 1000 個／秒時會怎樣？（4%）</li></ol>`,
+  az: `<p>μ = 1/1 ms = 1000 個/s。W = 1/(μ − λ)：分母是「剩下的服務能力」，ρ 越接近 1 延遲暴增。ρ = 1 沒有穩態。</p>`,
+  zd: `<p>μ = 1 ÷ 1 ms = 1000 個/s。</p>
+  <p><b>(a)</b> ρ = 800/1000 = 0.8；L = λ/(μ − λ) = 800/200 = 4 個；W = 1/(μ − λ) = 1/200 s = 5 ms；Wq = W − 1/μ = 5 − 1 = 4 ms。檢查 L = λW = 800 × 0.005 = 4。</p>
+  <p><b>(b)</b> ρ = 0.9；W = 1/(1000 − 900) = 1/100 s = 10 ms（L = 9 個）。負載只增加了 900/800 − 1 = 12.5%，延遲卻從 5 ms 變 10 ms，<b>加倍</b>。因為 W = 1/(μ − λ) 的分母是「服務能力扣掉到達後剩下的部分」，從 200 變成 100 就減半，所以延遲加倍。ρ 越接近 1，延遲增加得越快（非線性）。</p>
+  <p><b>(c)</b> ρ = 1000/1000 = 1，不滿足 ρ ＜ 1：封包來的速度等於 AP 送的速度，只要有一點隨機波動，佇列就會累積、沒有機會清空，長期下來佇列無限變長、延遲無限大，系統沒有穩態（公式的分母 μ − λ = 0）。實際上 AP 的緩衝區有限，會開始丟封包。</p>`,
+  ae: `<p>μ = 1/1 ms = 1000 packets/s.</p>
+  <p><b>(a)</b> ρ = 0.8; L = 800/200 = 4 packets; W = 1/200 s = 5 ms; Wq = W − 1/μ = 4 ms.</p>
+  <p><b>(b)</b> ρ = 0.9; W = 1/100 s = 10 ms (L = 9). The load increased by only 12.5%, but the delay doubled, because the spare capacity μ − λ halved from 200 to 100. Near ρ = 1 the delay grows nonlinearly.</p>
+  <p><b>(c)</b> ρ = 1 violates ρ &lt; 1: packets arrive as fast as they can be sent, random fluctuations accumulate and the queue never empties; the queue length and delay grow without bound (μ − λ = 0) and no steady state exists. A real AP with a finite buffer starts dropping packets.</p>`,
+  src: `Queueing 講義 p.8（Little's Law）、p.18（ρ ＜ 1）、p.20–22（L、W、Wq）`
+},
+{
+  id: 'C12', pts: '10%', chips: [['calc','計算']],
+  k: '小抄 CH6 生死過程', sec: ['ch6#markov', 'ch6#mm1'],
+  kw: [['birth-death process','生死過程'],['balance equation','平衡方程式'],['state transition diagram','狀態轉移圖'],['geometric series','等比級數'],['steady-state probability','穩態機率']],
+  en: `An M/M/1 system has λ = 2 customers/min and μ = 3 customers/min.
+  <ol type="a"><li>Draw the state transition diagram and write the balance equations for states 0 and 1. (4%)</li>
+  <li>Derive P<sub>n</sub> and compute P<sub>0</sub>, P<sub>1</sub>, P<sub>2</sub>. (4%)</li>
+  <li>Compute L and use Little's law to find W. (2%)</li></ol>`,
+  zh: `一個 M/M/1 系統，λ = 2 人／分鐘，μ = 3 人／分鐘。
+  <ol type="a"><li>畫出狀態轉移圖，寫出狀態 0 與狀態 1 的平衡方程式。（4%）</li>
+  <li>推導 P<sub>n</sub>，並計算 P<sub>0</sub>、P<sub>1</sub>、P<sub>2</sub>。（4%）</li>
+  <li>計算 L，再用 Little's Law 求 W。（2%）</li></ol>`,
+  az: `<p>狀態 n → n + 1 速率 λ、n → n − 1 速率 μ；流入 = 流出。P<sub>n</sub> = ρ<sup>n</sup>(1 − ρ)。W = L/λ 應該等於 1/(μ − λ)，可以驗算。</p>`,
+  zd: `<p><b>(a)</b> 狀態 n = 系統內有 n 人。狀態圖：0 ⇄ 1 ⇄ 2 ⇄ …，每一格往右（來一個人）的速率都是 λ = 2，往左（走一個人）都是 μ = 3。穩態時每個狀態「流出 = 流入」：</p>
+  <ul><li>狀態 0：λP<sub>0</sub> = μP<sub>1</sub> → 2P<sub>0</sub> = 3P<sub>1</sub></li>
+  <li>狀態 1：(λ + μ)P<sub>1</sub> = λP<sub>0</sub> + μP<sub>2</sub> → 5P<sub>1</sub> = 2P<sub>0</sub> + 3P<sub>2</sub></li></ul>
+  <p><b>(b)</b> 解出來 P<sub>n</sub> = (λ/μ)P<sub>n−1</sub> = ρ<sup>n</sup>P<sub>0</sub>，ρ = 2/3。機率總和 = 1：P<sub>0</sub>(1 + ρ + ρ² + …) = P<sub>0</sub>/(1 − ρ) = 1 → P<sub>0</sub> = 1 − ρ = 1/3 = 0.333。P<sub>1</sub> = (2/3)(1/3) = 2/9 = 0.222；P<sub>2</sub> = (2/3)²(1/3) = 4/27 = 0.148。驗算狀態 1 的方程式：5 × 2/9 = 10/9；2 × 1/3 + 3 × 4/27 = 6/9 + 4/9 = 10/9 ✓。</p>
+  <p><b>(c)</b> L = ρ/(1 − ρ) = (2/3)/(1/3) = 2 人。W = L/λ = 2/2 = 1 分鐘，和 1/(μ − λ) = 1/(3 − 2) = 1 分鐘一致。</p>`,
+  ae: `<p><b>(a)</b> States 0, 1, 2, … with rate λ = 2 to the right and μ = 3 to the left. State 0: λP<sub>0</sub> = μP<sub>1</sub>. State 1: (λ + μ)P<sub>1</sub> = λP<sub>0</sub> + μP<sub>2</sub>.</p>
+  <p><b>(b)</b> P<sub>n</sub> = ρ<sup>n</sup>P<sub>0</sub> with ρ = 2/3; ΣP<sub>n</sub> = 1 gives P<sub>0</sub> = 1 − ρ = 0.333, P<sub>1</sub> = 0.222, P<sub>2</sub> = 0.148.</p>
+  <p><b>(c)</b> L = ρ/(1 − ρ) = 2; W = L/λ = 1 min, which equals 1/(μ − λ).</p>`,
+  src: `Queueing 講義 p.9–13（生死過程）、p.15–19（M/M/1 平衡方程式與解）、p.8（Little's Law）、p.20–22`
+}
+]};
+
+function chip([k, t]) { return `<span class="chip ${k}">${t}</span>`; }
+function kw(list) {
+  if (!list || !list.length) return '';
+  return `<div class="kw"><span class="kw-label">KEYWORDS</span>${list.map(([e, z]) => `<span class="kw-item"><span class="en" lang="en">${e}</span>｜<span class="zh">${z}</span></span>`).join('')}</div>`;
+}
+function render(list) {
+  return list.map(q => `
+  <section class="mq" id="${q.id}">
+    <div class="mq-head"><span class="mq-id">${q.id}</span><span class="mq-pts">(${q.pts})</span>${q.chips.map(chip).join('')}</div>
+    ${examRefs(q)}
+    <div class="q-en" lang="en">${q.en}</div>
+    <div class="q-zh">${q.zh}</div>
+    ${kw(q.kw)}
+    <details>
+      <summary>參考答案</summary>
+      <div class="ans-label">作答重點</div>
+      <div class="ans-zh ans-key">${q.az}</div>
+      <div class="ans-label">中文詳答</div>
+      <div class="ans-zh">${q.zd}</div>
+      <div class="ans-label">Model answer</div>
+      <div class="ans-en" lang="en">${q.ae}</div>
+      ${SRC(q.src)}
+    </details>
+  </section>`).join('');
+}
+for (const k of ['qa', 'qb', 'qc']) document.getElementById(k).innerHTML = render(Q[k]);
+document.getElementById('open-all').addEventListener('click', () => document.querySelectorAll('.mq details').forEach(d => d.open = true));
+document.getElementById('close-all').addEventListener('click', () => document.querySelectorAll('.mq details').forEach(d => d.open = false));
+</script>
+</body>
+</html>

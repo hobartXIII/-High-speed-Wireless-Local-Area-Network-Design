@@ -16,6 +16,7 @@
     { href: 'hw1-ns3.html', label: 'HW1. ns-3 使用說明' },
     { href: 'past-exam.html', label: '考古題' },
     { href: 'midterm-practice.html', label: '期中練習' },
+    { href: 'final-practice.html', label: '期末練習' },
     { href: 'cheatsheet.html', label: '期中小抄' },
     { href: 'cheatsheet-guide.html', label: '小抄導讀' },
     { href: 'exam-focus.html', label: '考前重點' },
